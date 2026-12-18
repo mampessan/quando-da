@@ -297,6 +297,7 @@ body.gated .top nav,body.gated .top .me,body.gated main{display:none}
     </a>
     <nav aria-label="Seções">
       <a href="#minhas-datas" id="nav-mine">Minhas datas</a>
+      <a href="#grupo" id="nav-group">Grupo</a>
       <a href="#eventos" id="nav-events">Eventos</a>
       <a href="#acesso" id="nav-admin" hidden>Acesso</a>
     </nav>
@@ -351,6 +352,7 @@ body.gated .top nav,body.gated .top .me,body.gated main{display:none}
     </div>
   </section>
 
+  <section id="v-group" hidden></section>
   <section id="v-events" hidden>
     <div id="ev-list"></div>
   </section>
@@ -474,7 +476,7 @@ let people={},events={},profNames={},busy={};
 let peopleReady=false,eventsReady=false;
 let mine=null,dirty=false,saving=false,saveTimer=0;
 const undoStack=[];
-const S={brush:'no',mOff:0,sel:null,evView:'cal'};
+const S={brush:'no',mOff:0,sel:null,evView:'cal',gOff:0,gSel:null};
 if(!BRUSHES.includes(S.brush))S.brush='no';
 S.range=false;S.rangeStart=null;
 
@@ -512,15 +514,15 @@ function banner(html){$('#banner').innerHTML=html}
 const sw=s=>`<i class="sw c-${s}"></i>`;
 
 /* ---------- routing ---------- */
-function route(){const h=location.hash.slice(1);if(h.startsWith('e-'))return{v:'event',id:h.slice(2)};if(h==='eventos')return{v:'events'};if(h==='acesso'&&isOwner)return{v:'admin'};return{v:'mine'}}
+function route(){const h=location.hash.slice(1);if(h.startsWith('e-'))return{v:'event',id:h.slice(2)};if(h==='eventos')return{v:'events'};if(h==='grupo')return{v:'group'};if(h==='acesso'&&isOwner)return{v:'admin'};return{v:'mine'}}
 function render(){
   const r=route();
-  $('#v-mine').hidden=r.v!=='mine';$('#v-events').hidden=r.v!=='events';$('#v-event').hidden=r.v!=='event';$('#v-admin').hidden=r.v!=='admin';
+  $('#v-mine').hidden=r.v!=='mine';$('#v-events').hidden=r.v!=='events';$('#v-event').hidden=r.v!=='event';$('#v-admin').hidden=r.v!=='admin';$('#v-group').hidden=r.v!=='group';
   $('#nav-admin').hidden=!isOwner;
-  for(const n of['#nav-mine','#nav-events','#nav-admin'])$(n).removeAttribute('aria-current');
-  (r.v==='mine'?$('#nav-mine'):r.v==='admin'?$('#nav-admin'):$('#nav-events')).setAttribute('aria-current','page');
+  for(const n of['#nav-mine','#nav-group','#nav-events','#nav-admin'])$(n).removeAttribute('aria-current');
+  (r.v==='mine'?$('#nav-mine'):r.v==='admin'?$('#nav-admin'):r.v==='group'?$('#nav-group'):$('#nav-events')).setAttribute('aria-current','page');
   $('#hero').hidden=r.v==='event';$('#new-ev').hidden=r.v!=='events';
-  if(r.v==='mine')renderMine();else if(r.v==='events')renderEvents();else if(r.v==='admin')renderAdmin();else renderEvent(r.id);
+  if(r.v==='mine')renderMine();else if(r.v==='events')renderEvents();else if(r.v==='admin')renderAdmin();else if(r.v==='group')renderGroup();else renderEvent(r.id);
   renderHero();renderMe();
 }
 addEventListener('hashchange',()=>{S.sel=null;render();scrollTo(0,0)});
@@ -532,6 +534,11 @@ function renderHero(){
     const c={no:0,mn:0,hr:0,my:0},tk=key(today());
     for(const[k,v]of Object.entries(mine?.marks||{})){const n=norm(v);if(k>=tk&&n&&n.s in c)c[n.s]++}
     $('#stats').innerHTML=mine?['no','mn','hr','my'].filter(s=>c[s]).map(s=>`<span class="stat"><i class="sw c-${s}"></i><b>${c[s]}</b>${ST[s].t.toLowerCase()}</span>`).join('')||'<span class="stat">Nenhum dia marcado</span>':'';
+  }else if(r.v==='group'){
+    const n=Object.keys(people).length;
+    $('#hero-t').textContent='Calendário do grupo';
+    $('#hero-p').textContent='A agenda de todo mundo, dia a dia. Toque num dia para ver quem pode e quem não pode.';
+    $('#stats').innerHTML=peopleReady?`<span class="stat"><b>${n}</b>${n===1?'pessoa':'pessoas'}</span>`:'';
   }else if(r.v==='admin'){
     const ms=Object.values(members),inn=ms.filter(m=>m.uid&&people[m.uid]).length;
     $('#hero-t').textContent='Acesso';
@@ -1020,11 +1027,37 @@ function renderEvent(id){
       <p class="small mut" style="margin:4px 0 10px">${sd.ok} de ${n} ${asW?podem:'podem'} · ${esc(bestLine(sd))}</p>${sbar(sd.c,n)}
       ${L>1&&!FX&&!stSet.has(sel)?`<p class="small mut" style="margin:10px 0 0">Um evento de ${L} dias não cabe começando neste dia, dentro do período e dos dias da semana escolhidos.</p>`:''}
       ${w?`<div class="win" style="margin-top:12px">${CLOCK}${esc(winText(w))}</div>`:''}
-      <div class="who">${ORDER.filter(s=>sd.by[s].length).map(s=>`<div><h4>${sw(s)}${ST[s].g} (${sd.by[s].length})</h4>${s==='hr'?`<div class="hrl">${sd.by.hr.map(p=>`<div>${av(p,false)}<div><b>${esc(nameOf(p))}</b>${sd.hrs[p].map(x=>`<span>${esc(cap(ivLong(x)))}</span>${x.n?`<em>${esc(x.n)}</em>`:''}`).join('')}</div></div>`).join('')}</div>`:`<div class="ppl">${sd.by[s].map(p=>`<span>${av(p,false)}${esc(nameOf(p))}${sd.evb[p]?' <small>outro evento</small>':''}</span>`).join('')}</div>`}</div>`).join('')}</div></div>`;
+      ${whoHtml(sd)}</div>`;
   }
   if(!FX)h+=`<div class="panel"><h3>Ranking de datas</h3><ol class="best">${r.slice(0,6).map((x,i)=>`<li data-sel="${x.k}" class="${x.k===sel?'sel':''}" tabindex="0"><div class="t"><span><span class="rk">${i+1}</span>${esc(fmtSpanS(x.k,L))}</span><span class="small ${x.c.no?'':'ok'}">${x.ok}/${n}</span></div>${sbar(x.c,n)}<div class="small mut">${esc(bestLine(x))}${x.w&&x.w.length?' · '+esc(winText(x.w).replace('Horário em comum: ','')):''}</div></li>`).join('')}</ol></div>`;
   h+='</div></div>';
   box.innerHTML=h;bindEv(id);
+}
+function whoHtml(sd,evWord='outro evento'){return `<div class="who">${ORDER.filter(s=>sd.by[s].length).map(s=>`<div><h4>${sw(s)}${ST[s].g} (${sd.by[s].length})</h4>${s==='hr'?`<div class="hrl">${sd.by.hr.map(p=>`<div>${av(p,false)}<div><b>${esc(nameOf(p))}</b>${sd.hrs[p].map(x=>`<span>${esc(cap(ivLong(x)))}</span>${x.n?`<em>${esc(x.n)}</em>`:''}`).join('')}</div></div>`).join('')}</div>`:`<div class="ppl">${sd.by[s].map(p=>`<span>${av(p,false)}${esc(nameOf(p))}${sd.evb[p]?` <small>${evWord}</small>`:''}</span>`).join('')}</div>`}</div>`).join('')}</div>`}
+
+/* ---------- group calendar: everyone who has a profile ---------- */
+function renderGroup(){
+  const box=$('#v-group'),ids=Object.keys(people),n=ids.length,G={people:ids,_id:'__grupo'};
+  if(!peopleReady){box.innerHTML='<p class="mut">Carregando…</p>';return}
+  if(!n){box.innerHTML=emptyHtml('Ninguém marcou nada ainda','Quando as pessoas entrarem e salvarem o perfil, a agenda de todo mundo aparece aqui.');return}
+  const t0=today(),tk=key(t0);S.gOff=Math.max(0,S.gOff||0);
+  const m0=new Date(t0.getFullYear(),t0.getMonth()+S.gOff,1),end=new Date(m0.getFullYear(),m0.getMonth()+4,0);
+  const days=[];for(let d=m0<t0?t0:m0;d<=end;d=addD(d,1))days.push(key(d));
+  if(S.gSel&&(S.gSel<tk))S.gSel=null;
+  const sel=S.gSel&&days.includes(S.gSel)?S.gSel:days[0];
+  const top=new Set();
+  let h=`<div class="toolbar"><div class="row" style="gap:8px"><button class="btn sm ic" type="button" data-g="-1" aria-label="Meses anteriores"${S.gOff?'':' disabled'}>‹</button><button class="btn sm" type="button" data-g="0">Hoje</button><button class="btn sm ic" type="button" data-g="1" aria-label="Próximos meses">›</button></div>
+    <div class="key">${ORDER.map(s=>`<span>${sw(s)}${s==='yes'?'Pode':s==='my'?'Acha que sim':s==='hr'?'Depende do horário':s==='mn'?'Acha que não':'Não pode'}</span>`).join('')}</div></div>`;
+  h+=`<div class="grid2"><div>${calHtml(G,days,top,sel)}</div><div>`;
+  const sd=tally(G,sel),w=commonWindow(sd);
+  h+=`<div class="panel dd"><div class="row hd"><h3>${esc(fmtLong(sel))}</h3></div>
+    <p class="small mut" style="margin:4px 0 10px">${sd.ok} de ${n} podem · ${esc(bestLine(sd))}</p>${sbar(sd.c,n)}
+    ${w?`<div class="win" style="margin-top:12px">${CLOCK}${esc(winText(w))}</div>`:''}
+    ${whoHtml(sd,'evento')}</div>`;
+  h+='</div></div>';
+  box.innerHTML=h;
+  box.onclick=e=>{const g=e.target.closest('[data-g]');if(g){const v=+g.dataset.g;S.gOff=v?Math.max(0,S.gOff+v*2):0;if(!v)S.gSel=null;renderGroup();return}
+    const d=e.target.closest('[data-sel]');if(d){S.gSel=d.dataset.sel;renderGroup();if(innerWidth<900)box.querySelector('.panel.dd')?.scrollIntoView({behavior:'smooth',block:'start'})}};
 }
 function calHtml(ev,days,top,sel,win=new Set()){
   const set=new Set(days),n=parts(ev).length;
@@ -1072,6 +1105,7 @@ function rerenderData(){
   if(r.v==='mine'){if(!stroke&&$('#dlg-hr').hidden){renderMonths();renderFixed();renderBrushes();renderUpcoming();updateSaveSt()}}
   else if(r.v==='events')renderEvents();
   else if(r.v==='admin')renderAdmin();
+  else if(r.v==='group')renderGroup();
   else renderEvent(r.id);
   renderHero();renderMe();
   if(!$('#dlg-ev').hidden)drawPeople();
