@@ -1,0 +1,61 @@
+rules_version = '2';
+
+// Quando dá: quem pode ler e escrever o quê.
+// Cole este arquivo inteiro em Firestore Database > Regras e clique em Publicar.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null && request.auth.token.email != null
+        && request.auth.token.email_verified == true;
+    }
+    function myEmail() { return request.auth.token.email.lower(); }
+    function memberPath() { return /databases/$(database)/documents/members/$(myEmail()); }
+    function isMember() { return signedIn() && exists(memberPath()); }
+    function isAdmin() { return isMember() && get(memberPath()).data.role == 'admin'; }
+    function me() { return request.auth.uid; }
+
+    // Lista de e-mails liberados. O ID do documento é o e-mail em minúsculas.
+    match /members/{email} {
+      allow get: if signedIn() && (email == myEmail() || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isAdmin() && email == email.lower()
+        && request.resource.data.role in ['admin', 'member'];
+      // o admin muda o tipo de acesso; a própria pessoa só grava o uid e o nome dela
+      allow update: if (isAdmin() && request.resource.data.role in ['admin', 'member'] && email != myEmail())
+        || (isMember() && email == myEmail()
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['uid', 'name'])
+            && request.resource.data.uid == me());
+      allow delete: if isAdmin() && email != myEmail();
+    }
+
+    // Perfil e datas de cada pessoa. Todos do grupo leem; cada um escreve o seu.
+    match /people/{uid} {
+      allow read: if isMember();
+      allow create, update: if isMember() && uid == me();
+      allow delete: if isMember() && (uid == me() || isAdmin());
+    }
+
+    // Eventos: aparecem para quem criou, para os participantes e para os admins.
+    match /events/{id} {
+      allow read: if isMember()
+        && (isAdmin() || resource.data.by == me() || me() in resource.data.people);
+      allow create: if isMember() && request.resource.data.by == me()
+        && request.resource.data.people is list;
+      allow update: if isMember() && (isAdmin() || resource.data.by == me())
+        && request.resource.data.by == resource.data.by
+        && request.resource.data.people is list;
+      allow delete: if isMember() && (isAdmin() || resource.data.by == me());
+    }
+
+    // Data fixada de um evento: vira "não posso" para os participantes nos outros eventos.
+    // Guarda só a data e quem vai, sem o nome do evento.
+    match /busy/{id} {
+      allow read: if isMember();
+      allow create: if isMember() && (isAdmin() || request.resource.data.by == me());
+      allow update: if isMember() && (isAdmin()
+        || (resource.data.by == me() && request.resource.data.by == me()));
+      allow delete: if isMember() && (isAdmin() || resource == null || resource.data.by == me());
+    }
+  }
+}
