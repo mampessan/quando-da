@@ -29,9 +29,56 @@ service cloud.firestore {
       allow delete: if isAdmin() && email != myEmail();
     }
 
-    // Perfil e datas de cada pessoa. Todos do grupo leem; cada um escreve o seu.
+    // Quem enxerga quem. vis/{uid} = { g: grupos da pessoa, e: eventos em que ela participa, last: último evento mexido }.
+    // Os grupos só o admin define. Cada evento entra na lista quando a pessoa é posta nele.
+    function visPath(uid) { return /databases/$(database)/documents/vis/$(uid); }
+    function sees(uid) {
+      return exists(visPath(uid)) && exists(visPath(me()))
+        && (get(visPath(uid)).data.g.hasAny(get(visPath(me())).data.g)
+            || get(visPath(uid)).data.e.hasAny(get(visPath(me())).data.e));
+    }
+    function evAfter(id) { return getAfter(/databases/$(database)/documents/events/$(id)); }
+    function evExistsAfter(id) { return existsAfter(/databases/$(database)/documents/events/$(id)); }
+    function visOk(d) { return d.keys().hasOnly(['g', 'e', 'last']) && d.g is list && d.e is list && d.e.size() <= 500; }
+
+    match /vis/{uid} {
+      allow get: if isMember() && (uid == me() || isAdmin());
+      allow list: if isAdmin();
+      allow delete: if isAdmin();
+      // o admin escreve tudo
+      allow create, update: if isAdmin() && visOk(request.resource.data);
+      // quem cria ou edita um evento acrescenta o evento à lista de cada participante, um por vez (campo last)
+      allow create: if isMember() && visOk(request.resource.data)
+        && request.resource.data.g.size() == 0 && request.resource.data.e == [request.resource.data.last]
+        && evExistsAfter(request.resource.data.last)
+        && uid in evAfter(request.resource.data.last).data.people
+        && (evAfter(request.resource.data.last).data.by == me() || uid == me());
+      allow update: if isMember() && visOk(request.resource.data)
+        && request.resource.data.g == resource.data.g
+        && (
+          // acrescentar um evento em que a pessoa está
+          (request.resource.data.e.toSet().difference(resource.data.e.toSet()) == [request.resource.data.last].toSet()
+            && resource.data.e.toSet().difference(request.resource.data.e.toSet()).size() == 0
+            && evExistsAfter(request.resource.data.last)
+            && uid in evAfter(request.resource.data.last).data.people
+            && (evAfter(request.resource.data.last).data.by == me() || uid == me()))
+          // tirar um evento que acabou ou do qual a pessoa saiu
+          || (resource.data.e.toSet().difference(request.resource.data.e.toSet()) == [request.resource.data.last].toSet()
+            && request.resource.data.e.toSet().difference(resource.data.e.toSet()).size() == 0
+            && (!evExistsAfter(request.resource.data.last) || !(uid in evAfter(request.resource.data.last).data.people)))
+        );
+    }
+
+    // Grupos de conhecidos: só o admin cria e muda. Cada um lê os grupos em que está.
+    match /groups/{id} {
+      allow read: if isMember() && (isAdmin() || me() in resource.data.people);
+      allow write: if isAdmin();
+    }
+
+    // Perfil e datas de cada pessoa. Cada um escreve o seu. Lê quem divide um grupo ou um evento com a pessoa.
     match /people/{uid} {
-      allow read: if isMember();
+      allow get: if isMember() && (uid == me() || isAdmin() || sees(uid));
+      allow list: if isAdmin();
       allow create, update: if isMember() && uid == me();
       allow delete: if isMember() && (uid == me() || isAdmin());
     }
@@ -49,11 +96,12 @@ service cloud.firestore {
     }
 
     // Data fixada de um evento: vira "não posso" para os participantes nos outros eventos.
-    // Guarda só a data e quem vai, sem o nome do evento.
+    // Guarda só a data e um código de cada participante (ph), sem o nome do evento nem o id das pessoas.
     match /busy/{id} {
       allow read: if isMember();
-      allow create: if isMember() && (isAdmin() || request.resource.data.by == me());
-      allow update: if isMember() && (isAdmin()
+      allow create: if isMember() && !('p' in request.resource.data)
+        && (isAdmin() || request.resource.data.by == me());
+      allow update: if isMember() && !('p' in request.resource.data) && (isAdmin()
         || (resource.data.by == me() && request.resource.data.by == me()));
       allow delete: if isMember() && (isAdmin() || resource == null || resource.data.by == me());
     }

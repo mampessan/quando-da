@@ -11,6 +11,8 @@ Site estático (GitHub Pages) com login Google e dados no Firebase (Firestore).
 - `firebase-config.js`: configuração do projeto Firebase (não é segredo).
 - `firestore.rules`: regras de segurança. Cole no console do Firebase em Firestore Database > Regras.
 
+Quem vê quem: cada pessoa só lê as datas de quem divide um grupo (criado por um administrador na tela Acesso) ou um evento com ela. As coleções `groups` e `vis` guardam isso; o app do administrador mantém `vis` em dia sozinho.
+
 ## Quem vê o quê
 
 - Só entra quem tiver o e-mail na coleção `members` (a tela **Acesso**, visível para administradores, gerencia essa lista).

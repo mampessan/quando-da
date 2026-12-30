@@ -293,18 +293,16 @@ body.gated .top nav,body.gated .top .me,body.gated main{display:none}
 .gkey{margin-bottom:16px}.gkey svg{color:var(--mut)}
 .gcal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:2px solid var(--ink);border-left:1px solid var(--line)}
 .wkh{padding:8px 10px;font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--mut);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
-.gd{all:unset;box-sizing:border-box;min-height:150px;padding:9px 10px 10px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:7px;cursor:pointer;background:var(--bg);min-width:0}
+.gd{all:unset;box-sizing:border-box;min-height:156px;padding:10px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:10px;cursor:pointer;background:var(--bg);min-width:0}
 .gd:hover{background:var(--surf2)}.gd:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
 .gd.om{background:var(--surf2)}.gd.om>*{opacity:.4}
 .gd.past>*{opacity:.42}
-.gd.past{min-height:64px}.gd.past .gp{display:none}
+.gd.past{min-height:60px}.gd.past .gp{display:none}
 .gd .h{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
 .gd .n{font-weight:800;font-size:20px;letter-spacing:-.03em;line-height:1}
 .gd .wdn{display:none}
 .gd.today .n{background:var(--ink);color:var(--bg);padding:3px 6px 2px;margin:-3px 0 0 -2px}
-.gd .k{font-size:14px;color:var(--mut);font-variant-numeric:tabular-nums}.gd .k b{color:var(--ink);font-size:16px}
-.gd.clear .k b{color:var(--yes)}
-.gd .sb{height:4px}
+.gd .cnt{font-size:14px;font-weight:700;color:var(--no);white-space:nowrap;font-variant-numeric:tabular-nums}
 .gp{display:flex;flex-direction:column;gap:4px;min-width:0}
 .gp>span{display:flex;align-items:center;gap:6px;font-size:14px;line-height:1.25;min-width:0;white-space:nowrap}
 .gp b{font-weight:600;overflow:hidden;text-overflow:ellipsis;min-width:0}
@@ -314,7 +312,6 @@ body.gated .top nav,body.gated .top .me,body.gated main{display:none}
 .gp .fxs{color:var(--mut);font-size:12px}.gp .fxs svg{width:12px;height:12px;flex:none}
 .fxp small{color:var(--mut);font-size:14px}
 .who h4 svg{color:var(--mut)}
-.gp .allok{color:var(--yes);font-weight:600}
 .gmx .mx th.we{color:var(--ink)}.gmx .mx th b{font-size:14px}
 .gmx .mx th.tdy{background:var(--ink);color:var(--bg)}
 .gmx .mx .pst{opacity:.45}
@@ -323,14 +320,26 @@ body.gated .top nav,body.gated .top .me,body.gated main{display:none}
 @media(max-width:760px){
   .gcal{display:block;border-left:0}
   .wkh,.gd.om{display:none}
-  .gd{display:grid;grid-template-columns:64px minmax(0,1fr);grid-template-rows:auto auto;column-gap:12px;row-gap:6px;min-height:0;border-right:0;padding:12px 2px}
-  .gd .h{grid-row:1/3;flex-direction:column;align-items:flex-start;gap:4px}
+  .gd{display:grid;grid-template-columns:64px minmax(0,1fr);column-gap:12px;row-gap:6px;min-height:0;border-right:0;padding:12px 2px}
+  .gd .h{flex-direction:column;align-items:flex-start;gap:4px}
   .gd .wdn{display:block;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin-bottom:3px}
   .gd.today .wdn{color:inherit}
-  .gd .sb{grid-column:2;align-self:center}
   .gp{grid-column:2;flex-direction:row;flex-wrap:wrap;gap:4px 14px}
   .gd.past{display:none}
 }
+.gsel{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;margin-bottom:18px;font-size:14px;font-weight:600}
+.gsel .seg{flex-wrap:wrap}
+/* groups (admin) */
+.grps{margin-top:40px}
+.grps h2{font-size:20px;font-weight:800;letter-spacing:-.03em}
+.grps>p{margin:8px 0 14px}
+.glist{border-top:1px solid var(--ink)}
+.grow{all:unset;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;width:100%;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.grow:hover{background:var(--surf2)}.grow:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+.grow b{font-weight:700}.grow .c{color:var(--mut);font-size:14px;text-align:right}
+.grow .gn{grid-column:1/-1;color:var(--mut);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gempty{padding:16px 0;border-bottom:1px solid var(--line)}.gempty p{margin:0 0 12px;color:var(--mut);max-width:60ch}
+.mw .gs{display:block;color:var(--mut);font-size:14px}
 </style>
 </head>
 <body class="gated">
@@ -521,11 +530,12 @@ function ivRange(x){const a=x.a?toMin(x.a):0;let b=x.b?toMin(x.b):1440;if(b<=a)b
 
 let db=null,user=null,meId=null,isOwner=false,readOnly=false,auth=null;
 let members={},membersReady=false,memUnsub=null;
-let people={},events={},profNames={},busy={};
+let people={},events={},profNames={},busy={},groups={};
+let groupsReady=false;
 let peopleReady=false,eventsReady=false;
 let mine=null,dirty=false,saving=false,saveTimer=0;
 const undoStack=[];
-const S={brush:'no',mOff:0,sel:null,evView:'cal',gOff:0,gView:'cal'};
+const S={brush:'no',mOff:0,sel:null,evView:'cal',gOff:0,gView:'cal',gId:''};
 if(!BRUSHES.includes(S.brush))S.brush='no';
 S.range=false;S.rangeStart=null;
 
@@ -545,7 +555,15 @@ function fixedOn(list,dow){
   r[0].n='Fora de: '+fs.map(f=>(f.t||'compromisso')+' '+hh(f.a)+'–'+hh(f.b)).join(', ');
   return{s:'hr',r};
 }
-function busyOn(id,k,excl){for(const[bid,b]of Object.entries(busy))if(bid!==excl&&k>=b.d&&k<=b.e&&b.p.includes(id))return true;return false}
+/* a fixed event keeps a code for each participant (ph) instead of their account id, so nobody learns the id of someone they do not see */
+const H={};
+async function hashIds(ids){
+  const need=[...new Set(ids)].filter(id=>typeof id==='string'&&id&&!(id in H));if(!need.length||!globalThis.crypto?.subtle)return false;
+  for(const id of need){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('quando-da:'+id));H[id]=[...new Uint8Array(b)].slice(0,8).map(x=>x.toString(16).padStart(2,'0')).join('')}
+  return true;
+}
+const inBusy=(b,id)=>b.p?b.p.includes(id):!!H[id]&&b.ph.includes(H[id]);
+function busyOn(id,k,excl){for(const[bid,b]of Object.entries(busy))if(bid!==excl&&k>=b.d&&k<=b.e&&inBusy(b,id))return true;return false}
 const evLen=ev=>Math.min(30,Math.max(1,parseInt(ev?.len)||1));
 const isFixedEv=ev=>ev?.mode==='fixed';
 function spanDays(k,n){const out=[];let d=parse(k);for(let i=0;i<n;i++,d=addD(d,1))out.push(key(d));return out}
@@ -562,7 +580,7 @@ function banner(html){$('#banner').innerHTML=html}
 const sw=s=>`<i class="sw c-${s}"></i>`;
 
 /* ---------- routing ---------- */
-function route(){const h=location.hash.slice(1);if(h.startsWith('e-'))return{v:'event',id:h.slice(2)};if(h==='eventos')return{v:'events'};if(h==='grupo'||h.startsWith('grupo/')){const[,m,gv]=h.split('/');return{v:'group',m,gv}}if(h==='acesso'&&isOwner)return{v:'admin'};return{v:'mine'}}
+function route(){const h=location.hash.slice(1);if(h.startsWith('e-'))return{v:'event',id:h.slice(2)};if(h==='eventos')return{v:'events'};if(h==='grupo'||h.startsWith('grupo/')){const sg=h.split('/').slice(1),isM=x=>/^\d{4}-\d\d$/.test(x);return{v:'group',m:sg.find(isM),gv:sg.includes('pessoas')?'pessoas':'',g:sg.find(x=>x&&x!=='pessoas'&&!isM(x))||''}}if(h==='acesso'&&isOwner)return{v:'admin'};return{v:'mine'}}
 function render(){
   const r=route();
   $('#v-mine').hidden=r.v!=='mine';$('#v-events').hidden=r.v!=='events';$('#v-event').hidden=r.v!=='event';$('#v-admin').hidden=r.v!=='admin';$('#v-group').hidden=r.v!=='group';
@@ -583,10 +601,10 @@ function renderHero(){
     for(const[k,v]of Object.entries(mine?.marks||{})){const n=norm(v);if(k>=tk&&n&&n.s in c)c[n.s]++}
     $('#stats').innerHTML=mine?['no','mn','hr'].filter(s=>c[s]).map(s=>`<span class="stat"><i class="sw c-${s}"></i><b>${c[s]}</b>${ST[s].t.toLowerCase()}</span>`).join('')||'<span class="stat">Nenhum dia marcado</span>':'';
   }else if(r.v==='group'){
-    const n=Object.keys(people).length;
-    $('#hero-t').textContent='Calendário do grupo';
+    const cg=groupsReady?curGroup():null,n=cg?groupIds().length:0;
+    $('#hero-t').textContent=cg?cg[1].name:'Calendário do grupo';
     $('#hero-p').textContent='Quem não pode em cada dia. Toque num dia para ver os detalhes.';
-    $('#stats').innerHTML=peopleReady?`<span class="stat"><b>${n}</b>${n===1?'pessoa':'pessoas'}</span>`:'';
+    $('#stats').innerHTML=peopleReady&&cg?`<span class="stat"><b>${n}</b>${n===1?'pessoa':'pessoas'}</span>`:'';
   }else if(r.v==='admin'){
     const ms=Object.values(members),inn=ms.filter(m=>m.uid&&people[m.uid]).length;
     $('#hero-t').textContent='Acesso';
@@ -600,6 +618,7 @@ function renderHero(){
   }
 }
 function renderMe(){
+  $('#nav-group').hidden=!groupsReady||!myGroups().length;
   const b=$('#me-btn');
   if(!meId||!mine){b.hidden=true;return}
   b.hidden=false;b.innerHTML=av(meId,false)+`<span>${esc(mine.name)}</span>`;b.title='Editar perfil';
@@ -643,7 +662,7 @@ function renderWeekly(){
 function renderUpcoming(){
   const tk=key(today());
   const list=Object.entries(mine?.marks||{}).map(([k,v])=>[k,norm(v)]).filter(([k,n])=>k>=tk&&n&&n.s!=='yes'&&n.s!=='my');
-  for(const[bid,b]of Object.entries(busy))if(b.e>=tk&&b.p.includes(meId))list.push([b.d,{s:'no',ev:true,len:b.n,t:events[bid]?.title||''}]);
+  for(const[bid,b]of Object.entries(busy))if(b.e>=tk&&inBusy(b,meId))list.push([b.d,{s:'no',ev:true,len:b.n,t:events[bid]?.title||''}]);
   list.sort((a,b)=>a[0]<b[0]?-1:1);list.splice(8);
   $('#upcoming').innerHTML=`<h3>Próximas marcações</h3>`+(list.length?`<ul>${list.map(([k,n])=>`<li><button type="button" data-up="${k}">${sw(n.s)}<span><b>${esc(n.ev?fmtSpanS(k,n.len):fmtL(k))}</b><span>${n.ev?(n.t?esc(n.t):'Evento confirmado'):esc(ST[n.s].t)}${n.s==='hr'?', '+esc(n.r.map(x=>ivLong(x)+(x.n?' ('+x.n+')':'')).join('; ')):''}</span></span></button></li>`).join('')}</ul>`:'<p>Nada marcado ainda. Comece tocando nos dias em que você não pode.</p>');
 }
@@ -1011,7 +1030,7 @@ $('#f-ev').addEventListener('submit',async e=>{
   const len=fx?span:fLen,keep=old&&!isFixedEv(old)&&evLen(old)===len&&old.chosen&&old.chosen>=from&&endOf(old.chosen,len)<=to?old.chosen:'';
   const body={title,from,to,mode:fx?'fixed':'search',len,days:fx?[0,1,2,3,4,5,6]:fWd.slice().sort(),people:[...fPeople],note:$('#ev-note').value.trim().slice(0,400),by:owner,created:old?.created||Date.now(),chosen:fx?from:keep};
   $('#ev-save').disabled=true;
-  try{await db.doc('events/'+id).set(body);await syncBusy(id,owner,body);$('#dlg-ev').hidden=true;if(!editId)location.hash='e-'+id;else render()}
+  try{await db.doc('events/'+id).set(body);await syncBusy(id,owner,body);await syncVisEvent(id,old?rawParts(old):[],body.people);$('#dlg-ev').hidden=true;if(!editId)location.hash='e-'+id;else render()}
   catch(err){$('#ev-err').textContent=denied(err)?'Sua conta não tem permissão para salvar este evento':'Não deu para salvar. Confira a internet e tente de novo.'}
   $('#ev-save').disabled=false;
 });
@@ -1021,7 +1040,15 @@ const okSeg=x=>typeof x==='string'&&/^[A-Za-z0-9_.~:@+-]{1,120}$/.test(x);
 const evRef=ev=>db.doc('events/'+ev._id);
 async function syncBusy(id,owner,ev){
   const ref=db.doc('busy/'+id);
-  if(ev&&ev.chosen)await ref.set({d:ev.chosen,n:evLen(ev),p:parts(ev),by:owner});else if(busy[id])await ref.delete();
+  if(ev&&ev.chosen){const ps=rawParts(ev);await hashIds(ps);await ref.set({d:ev.chosen,n:evLen(ev),ph:ps.map(x=>H[x]).filter(Boolean),by:owner})}
+  else if(busy[id])await ref.delete();
+}
+/* vis/{uid} lists the groups (set by admins) and the events of each person; the database rules let two people read each other when the lists meet */
+async function visAdd(uid,id){try{await db.doc('vis/'+uid).update({e:db.fv.union(id),last:id})}catch(e){if(e?.code==='not-found')try{await db.doc('vis/'+uid).set({g:[],e:[id],last:id})}catch{}}}
+async function visDel(uid,id){try{await db.doc('vis/'+uid).update({e:db.fv.remove(id),last:id})}catch{}}
+async function syncVisEvent(id,before,after){
+  const a=new Set(after),b=new Set(before);
+  await Promise.all([...[...a].filter(u=>!b.has(u)).map(u=>visAdd(u,id)),...[...b].filter(u=>!a.has(u)).map(u=>visDel(u,id))]);
 }
 /* visible to its creator, its participants and the admins (the database rules enforce it) */
 function subEvents(){
@@ -1029,8 +1056,9 @@ function subEvents(){
     const m={};for(const d of snap.docs){const v=d.data();if(!v||typeof v!=='object'||!/^[A-Za-z0-9_-]+$/.test(d.id))continue;
       const by=typeof v.by==='string'?v.by:'';if(isOwner||by===meId||rawParts(v).includes(meId))m[d.id]={...v,_id:d.id,_owner:by}}
     events=m;if(!snap.metadata.fromCache)eventsReady=true;
+    syncPeopleSubs();if(isOwner)queueVisSync();
     rerenderData();loadNames();
-  },()=>{eventsReady=true;rerenderData()});
+  },()=>{eventsReady=true;syncPeopleSubs();rerenderData()});
 }
 
 /* ---------- event detail ---------- */
@@ -1083,50 +1111,54 @@ function renderEvent(id){
 function whoHtml(sd,evWord='outro evento'){return `<div class="who">${ORDER.filter(s=>sd.by[s].length).map(s=>`<div><h4>${sw(s)}${ST[s].g} (${sd.by[s].length})</h4>${s==='hr'?`<div class="hrl">${sd.by.hr.map(p=>`<div>${av(p,false)}<div><b>${esc(nameOf(p))}</b>${sd.hrs[p].map(x=>`<span>${esc(cap(ivLong(x)))}</span>${x.n?`<em>${esc(x.n)}</em>`:''}`).join('')}</div></div>`).join('')}</div>`:`<div class="ppl">${sd.by[s].map(p=>`<span>${av(p,false)}${esc(nameOf(p))}${sd.evb[p]?` <small>${evWord}</small>`:''}</span>`).join('')}</div>`}</div>`).join('')}</div>`}
 
 /* ---------- group calendar: one big month, names inside each day ---------- */
-function groupDay(ids,k){
-  const rows=[];for(const id of ids){const st=eff(people[id],id,k,null);rows.push({id,...st})}
-  const c={yes:0,hr:0,mn:0,no:0};for(const r of rows)c[r.s]++;
-  return{rows,c,ok:c.yes+c.hr};
-}
 function chipTxt(r){return r.src==='ev'?'evento':r.s==='hr'?r.r.map(ivShort).join(' '):''}
 function chipTitle(r){return `${nameOf(r.id)}: ${r.src==='ev'?'evento confirmado':ST[r.s].t}${r.s==='hr'?' ('+r.r.map(ivLong).join(', ')+')':''}${r.src==='fx'?', compromisso fixo':''}`}
-function groupCell(k,ids,tk,inMonth){
-  const d=parse(k),past=k<tk,n=ids.length,g=groupDay(ids,k);
-  const shown=g.rows.filter(r=>r.s!=='yes'&&r.src!=='fx'&&r.src!=='wk').sort((a,b)=>SEV[b.s]-SEV[a.s]||nameOf(a.id).localeCompare(nameOf(b.id),'pt-BR'));
-  const fx=g.rows.filter(r=>r.s!=='yes'&&(r.src==='fx'||r.src==='wk'));
-  const MAX=5,more=shown.length-MAX;
-  const list=shown.slice(0,more>0?MAX-1:MAX).map(r=>`<span title="${esc(chipTitle(r))}"><i class="sw c-${r.s}"></i><b>${esc(nameOf(r.id))}</b>${chipTxt(r)?`<em>${esc(chipTxt(r))}</em>`:''}</span>`).join('')
-    +(more>0?`<span class="more">+${more+1} ${more+1===1?'pessoa':'pessoas'}</span>`:'')
-    +(fx.length?`<span class="fxs" title="${esc(fx.map(chipTitle).join('\n'))}">${CLOCK}${fx.length} com horário fixo</span>`:'');
-  const all=g.ok===n&&!shown.length&&!fx.length;
-  return `<button type="button" class="gd${inMonth?'':' om'}${past?' past':''}${k===tk?' today':''}${g.c.no+g.c.mn===0?' clear':''}" data-day="${k}" aria-label="${esc(fmtLong(k))}: ${g.ok} de ${n} podem">
-    <span class="h"><span class="n"><span class="wdn">${WDL[d.getDay()]} </span>${d.getDate()}</span><span class="k"><b>${g.ok}</b>/${n}</span></span>${sbar(g.c,n)}
-    <span class="gp">${all?'<span class="allok">Todos podem</span>':list}</span></button>`;
+function dayInfo(k,ids){
+  const g={no:[],mn:[],hr:[],fx:[]};
+  for(const id of ids){const st=eff(people[id],id,k,null);if(st.s==='yes')continue;const r={id,...st};if(st.src==='fx'||st.src==='wk')g.fx.push(r);else g[st.s].push(r)}
+  const by=(a,b)=>nameOf(a.id).localeCompare(nameOf(b.id),'pt-BR');for(const l of Object.values(g))l.sort(by);
+  return g;
 }
+function groupCell(k,ids,tk,inMonth){
+  const d=parse(k),g=dayInfo(k,ids),list=[...g.no,...g.mn,...g.hr],MAX=6,more=list.length-MAX,cant=g.no.length;
+  return `<button type="button" class="gd${inMonth?'':' om'}${k<tk?' past':''}${k===tk?' today':''}" data-day="${k}" aria-label="${esc(fmtLong(k))}: ${cant?cant+(cant===1?' não pode':' não podem'):'todos podem'}">
+    <span class="h"><span class="n"><span class="wdn">${WDL[d.getDay()]} </span>${d.getDate()}</span>${cant?`<span class="cnt">${cant} não ${cant===1?'pode':'podem'}</span>`:''}</span>
+    <span class="gp">${list.slice(0,more>0?MAX-1:MAX).map(r=>`<span title="${esc(chipTitle(r))}"><i class="sw c-${r.s}"></i><b>${esc(nameOf(r.id))}</b>${chipTxt(r)?`<em>${esc(chipTxt(r))}</em>`:''}</span>`).join('')}${more>0?`<span class="more">+${more+1} pessoas</span>`:''}${g.fx.length?`<span class="fxs" title="${esc(g.fx.map(chipTitle).join('\n'))}">${CLOCK}${g.fx.length} com horário fixo</span>`:''}</span></button>`;
+}
+/* groups this person can open: their own; admins open any */
+function myGroups(){return Object.entries(groups).filter(([,g])=>isOwner||g.people.includes(meId)).sort((a,b)=>a[1].name.localeCompare(b[1].name,'pt-BR'))}
+function curGroup(){const gs=myGroups();return gs.find(([id])=>id===S.gId)||gs[0]||null}
+function groupIds(){const g=curGroup();return g?g[1].people.filter(id=>id in people).sort((a,b)=>nameOf(a).localeCompare(nameOf(b),'pt-BR')):[]}
 function groupFromLink(r){
   const t=today(),m=/^(\d{4})-(\d\d)$/.exec(r.m||'');
   S.gOff=m?(+m[1]-t.getFullYear())*12+(+m[2]-1-t.getMonth()):0;
   S.gView=r.gv==='pessoas'?'grid':'cal';
+  S.gId=r.g||'';
 }
 function groupToLink(){
   const t=today(),m=new Date(t.getFullYear(),t.getMonth()+S.gOff,1),mk=m.getFullYear()+'-'+pad(m.getMonth()+1);
-  const h='#grupo'+(S.gOff||S.gView==='grid'?'/'+mk:'')+(S.gView==='grid'?'/pessoas':'');
+  const gs=myGroups(),sg=[];if(gs.length>1&&curGroup())sg.push(curGroup()[0]);if(S.gOff||S.gView==='grid')sg.push(mk);if(S.gView==='grid')sg.push('pessoas');
+  const h='#grupo'+sg.map(x=>'/'+x).join('');
   if(location.hash!==h)history.replaceState(null,'',h);
 }
 function renderGroup(){
-  const box=$('#v-group'),ids=Object.keys(people).sort((a,b)=>nameOf(a).localeCompare(nameOf(b),'pt-BR')),n=ids.length;
-  if(!peopleReady){box.innerHTML='<p class="mut">Carregando…</p>';return}
-  if(!n){box.innerHTML=emptyHtml('Ninguém marcou nada ainda','Quando as pessoas entrarem e salvarem o perfil, a agenda de todo mundo aparece aqui.');return}
+  const box=$('#v-group');
+  if(!peopleReady||!groupsReady){box.innerHTML='<p class="mut">Carregando…</p>';return}
+  const gs=myGroups(),cg=curGroup();
+  if(!cg){box.innerHTML=isOwner?emptyHtml('Nenhum grupo ainda','Crie um grupo na tela Acesso para ver o calendário de várias pessoas juntas.'):emptyHtml('Você ainda não está em nenhum grupo','Quem administra o Quando dá escolhe quem vê quem. Seus eventos continuam na aba Eventos.');return}
+  const ids=groupIds(),n=ids.length;
+  const sel=gs.length>1?`<div class="gsel"><span>Grupo</span><div class="seg" role="group" aria-label="Grupo">${gs.map(([id,g])=>`<button type="button" data-gid="${esc(id)}" aria-pressed="${id===cg[0]}">${esc(g.name)}</button>`).join('')}</div></div>`:'';
+  if(!n){box.innerHTML=sel+emptyHtml('Ninguém deste grupo entrou ainda','Quando as pessoas do grupo entrarem e salvarem o perfil, as datas delas aparecem aqui.');bindGroup(box);return}
   const t0=today(),tk=key(t0);S.gOff=Math.max(-1,Math.min(18,S.gOff||0));
   const m=new Date(t0.getFullYear(),t0.getMonth()+S.gOff,1),dim=new Date(m.getFullYear(),m.getMonth()+1,0).getDate();
   const mdays=[];for(let i=1;i<=dim;i++)mdays.push(key(new Date(m.getFullYear(),m.getMonth(),i)));
-  let h=`<div class="gbar"><div class="gnav"><button class="btn sm ic" type="button" data-g="-1" aria-label="Mês anterior"${S.gOff<=-1?' disabled':''}>‹</button><h2>${esc(monthName(m))}</h2><button class="btn sm ic" type="button" data-g="1" aria-label="Próximo mês">›</button>${S.gOff?'<button class="btn sm" type="button" data-g="0">Hoje</button>':''}</div>
+  let h=sel+`<div class="gbar"><div class="gnav"><button class="btn sm ic" type="button" data-g="-1" aria-label="Mês anterior"${S.gOff<=-1?' disabled':''}>‹</button><h2>${esc(monthName(m))}</h2><button class="btn sm ic" type="button" data-g="1" aria-label="Próximo mês">›</button>${S.gOff?'<button class="btn sm" type="button" data-g="0">Hoje</button>':''}</div>
     <div class="seg" role="group" aria-label="Visualização"><button type="button" data-gv="cal" aria-pressed="${S.gView!=='grid'}">Calendário</button><button type="button" data-gv="grid" aria-pressed="${S.gView==='grid'}">Por pessoa</button></div></div>
-    <div class="key gkey">${keyHtml()}<span>${CLOCK}Compromisso fixo (trabalho, aula…)</span></div>`;
+    <div class="key gkey">${['no','mn','hr'].map(s=>`<span>${sw(s)}${KEYT[s]}</span>`).join('')}<span>${CLOCK}Compromisso fixo (trabalho, aula…)</span></div>`;
   if(S.gView==='grid'){
     h+=`<div class="scroll gmx"><table class="mx"><thead><tr><th class="p">${n} ${n===1?'pessoa':'pessoas'}</th>${mdays.map(k=>{const d=parse(k),we=d.getDay()===0||d.getDay()===6;return `<th data-day="${k}" class="${we?'we':''}${k===tk?' tdy':''}${k<tk?' pst':''}" style="cursor:pointer">${WDL[d.getDay()]}<br><b>${d.getDate()}</b></th>`}).join('')}</tr></thead><tbody>`;
     h+=ids.map(p=>`<tr><th class="p"><span class="row" style="gap:8px;flex-wrap:nowrap">${av(p,false)}${esc(nameOf(p))}</span></th>${mdays.map(k=>{const st=eff(people[p],p,k,null);return `<td class="s-${st.s}${k<tk?' pst':''}${st.src==='ev'?' evt':''}${st.src==='fx'||st.src==='wk'?' rec':''}" title="${esc(chipTitle({id:p,...st}))}">${st.s==='hr'?CLOCK:''}</td>`}).join('')}</tr>`).join('');
-    h+=`<tr class="sum"><th class="p mut small">Podem</th>${mdays.map(k=>`<td>${groupDay(ids,k).ok}</td>`).join('')}</tr></tbody></table></div>`;
+    h+=`<tr class="sum"><th class="p mut small">Não podem</th>${mdays.map(k=>`<td>${dayInfo(k,ids).no.length||''}</td>`).join('')}</tr></tbody></table></div>`;
   }else{
     const lead=m.getDay(),cells=[];
     for(let i=lead;i>0;i--)cells.push(key(addD(m,-i)));
@@ -1134,8 +1166,11 @@ function renderGroup(){
     while(cells.length%7)cells.push(key(addD(parse(cells[cells.length-1]),1)));
     h+=`<div class="gcal">${WD.map(w=>`<span class="wkh">${w}</span>`).join('')}${cells.map(k=>groupCell(k,ids,tk,mdays.includes(k))).join('')}</div>`;
   }
-  box.innerHTML=h;
+  box.innerHTML=h;bindGroup(box);
+}
+function bindGroup(box){
   box.onclick=e=>{
+    const gi=e.target.closest('[data-gid]');if(gi){S.gId=gi.dataset.gid;renderGroup();renderHero();groupToLink();return}
     const g=e.target.closest('[data-g]');if(g){const v=+g.dataset.g;S.gOff=v?S.gOff+v:0;renderGroup();groupToLink();return}
     const gv=e.target.closest('[data-gv]');if(gv){S.gView=gv.dataset.gv;renderGroup();groupToLink();return}
     const d=e.target.closest('[data-day]');if(d)openDay(d.dataset.day);
@@ -1146,13 +1181,14 @@ function openDay(k){
   if(!dl){dl=document.createElement('div');dl.className='dlg';dl.id='dlg-day';dl.hidden=true;document.body.appendChild(dl);
     dl.addEventListener('click',e=>{if(e.target===dl||e.target.closest('[data-close]'))dl.hidden=true});
     addEventListener('keydown',e=>{if(e.key==='Escape'&&!dl.hidden)dl.hidden=true})}
-  const ids=Object.keys(people),n=ids.length,sd=tally({people:ids,_id:'__grupo'},k),w=commonWindow(sd);
+  const ids=groupIds(),n=ids.length,sd=tally({people:ids,_id:'__grupo'},k),w=commonWindow(sd);
   /* people whose only limit is a weekly commitment go in a compact list of their own */
   const fx=ids.filter(id=>{const st=eff(people[id],id,k,null);return st.s!=='yes'&&(st.src==='fx'||st.src==='wk')}).sort((a,b)=>nameOf(a).localeCompare(nameOf(b),'pt-BR'));
   const rest={...sd,by:Object.fromEntries(Object.entries(sd.by).map(([s,l])=>[s,l.filter(id=>!fx.includes(id))]))};
+  rest.c=Object.fromEntries(Object.entries(rest.by).map(([s,l])=>[s,l.length]));
   const fxHtml=fx.length?`<div class="who"><div><h4>${CLOCK}Compromisso fixo (${fx.length})</h4><div class="ppl fxp">${fx.map(id=>{const st=eff(people[id],id,k,null);return `<span>${av(id,false)}${esc(nameOf(id))}<small>${st.s==='hr'?esc(st.r.map(ivShort).join(', ')):'o dia todo'}</small></span>`}).join('')}</div></div></div>`:'';
   dl.innerHTML=`<div class="box" role="dialog" aria-modal="true" aria-label="${esc(fmtLong(k))}"><div class="row" style="justify-content:space-between;align-items:flex-start;flex-wrap:nowrap"><h2>${esc(fmtLong(k))}</h2><button class="btn sm ic" type="button" data-close aria-label="Fechar">✕</button></div>
-    <p class="sub" style="margin-bottom:14px">${sd.ok} de ${n} podem. ${esc(cap(bestLine(sd)))}.</p>${sbar(sd.c,n)}
+    <p class="sub" style="margin-bottom:14px">${sd.ok} de ${n} podem. ${esc(cap(bestLine(rest)))}${fx.length?`, ${fx.length} com horário fixo`:''}.</p>${sbar(sd.c,n)}
     ${w?`<div class="win" style="margin-top:12px">${CLOCK}${esc(winText(w))}</div>`:''}${whoHtml(rest,'evento')}${fxHtml}</div>`;
   dl.hidden=false;dl.querySelector('[data-close]').focus();
 }
@@ -1190,7 +1226,7 @@ function bindEv(id){
     if(e.target.closest('#ev-edit')){openEvent(id);return}
     if(e.target.closest('#ev-del')){
       if(!delArm){delArm=true;renderEvent(id);setTimeout(()=>{if(delArm){delArm=false;if(route().id===id)renderEvent(id)}},4000);return}
-      delArm=false;try{await evRef(ev).delete();await syncBusy(id,ev._owner,null);location.hash='eventos';toast('Evento excluído')}catch{toast('Não deu para excluir. Confira a internet e tente de novo.')}return}
+      delArm=false;try{await evRef(ev).delete();await syncBusy(id,ev._owner,null);await syncVisEvent(id,rawParts(ev),[]);location.hash='eventos';toast('Evento excluído')}catch{toast('Não deu para excluir. Confira a internet e tente de novo.')}return}
     if(e.target.closest('#unchoose')){try{await evRef(ev).update({chosen:''});await syncBusy(id,ev._owner,null)}catch{toast('Não deu para salvar. Confira a internet e tente de novo.')}}
   };
   box.onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('li[data-sel]')){e.preventDefault();e.target.click()}};
@@ -1198,6 +1234,7 @@ function bindEv(id){
 
 /* ---------- data ---------- */
 function rerenderData(){
+  hashIds([...Object.keys(people),...Object.values(events).flatMap(rawParts)]).then(c=>{if(c)rerenderData()});
   const r=route();
   if(r.v==='mine'){if(!stroke&&$('#dlg-hr').hidden){renderMonths();renderFixed();renderBrushes();renderUpcoming();updateSaveSt()}}
   else if(r.v==='events')renderEvents();
@@ -1219,30 +1256,92 @@ async function loadNames(){
 }
 function cleanFixed(a){return(Array.isArray(a)?a:[]).slice(0,10).map(f=>({t:String(f?.t||'').slice(0,40),d:(Array.isArray(f?.d)?f.d:[]).map(Number).filter(n=>n>=0&&n<=6),a:okT(f?.a),b:okT(f?.b)})).filter(f=>f.d.length&&(!f.a===!f.b)&&(!f.a||f.b>f.a))}
 function cleanMap(o){const out={};if(o&&typeof o==='object')for(const[k,v]of Object.entries(o)){const n=norm(v);if(n)out[k]=raw(n)}return out}
+let loadT=0;const fixBusy=new Set();
+function peopleErr(){clearTimeout(loadT);banner('<div class="note">Não deu para carregar as pessoas. Confira a internet e recarregue a página.</div>')}
+function ingestPerson(id,v){
+  if(v&&typeof v==='object'){const wk=cleanMap(v.weekly);for(const k of Object.keys(wk))if(!/^[0-6]$/.test(k))delete wk[k];people[id]={name:String(v.name||'').slice(0,30),color:v.color,marks:cleanMap(v.marks),weekly:wk,fixed:cleanFixed(v.fixed)}}
+  else delete people[id];
+}
+function afterPeople(fromCache){
+  const ready=isOwner?!fromCache:groupsReady&&eventsReady&&!pendingP.size;
+  if(ready&&!peopleReady){peopleReady=true;clearTimeout(loadT);if(!readOnly)banner('')}
+  if(meId&&!dirty&&!saving&&!stroke&&$('#dlg-hr').hidden){
+    const md=people[meId];
+    if(md)mine={name:md.name,color:md.color,marks:{...md.marks},weekly:{...md.weekly},fixed:md.fixed.map(f=>({...f,d:f.d.slice()}))};
+    else if(peopleReady&&!fromCache&&!mine&&!readOnly&&$('#dlg-prof').hidden)openProfile();
+  }
+  if(isOwner)queueVisSync();
+  rerenderData();loadNames();
+}
+/* someone who does not manage the app reads, one by one, only the people they can see: their groups and their events */
+const pSubs={},pendingP=new Set(),pRetry={};
+function visibleIds(){
+  const v=new Set([meId]);
+  for(const g of Object.values(groups))g.people.forEach(i=>v.add(i));
+  for(const ev of Object.values(events)){rawParts(ev).forEach(i=>v.add(i));if(ev._owner)v.add(ev._owner)}
+  return v;
+}
+function watchPerson(id){
+  if(pSubs[id]||!okSeg(id))return;
+  pendingP.add(id);
+  pSubs[id]=db.doc('people/'+id).onSnapshot(sn=>{delete pRetry[id];ingestPerson(id,sn.exists?sn.data():null);pendingP.delete(id);afterPeople(false)},
+    ()=>{delete pSubs[id];delete people[id];pendingP.delete(id);afterPeople(false);
+      /* access can arrive a moment after the event or group that grants it: try again a few times */
+      const n=pRetry[id]=(pRetry[id]||0)+1;
+      if(n<=5)setTimeout(()=>{if(!pSubs[id]&&visibleIds().has(id))watchPerson(id)},[1500,4000,10000,30000,90000][n-1])});
+}
+function syncPeopleSubs(){
+  if(isOwner||!meId)return;
+  const want=visibleIds();
+  for(const id of want)watchPerson(id);
+  for(const id of Object.keys(pSubs))if(!want.has(id)){pSubs[id]();delete pSubs[id];delete people[id];pendingP.delete(id)}
+  afterPeople(false);
+}
+function subGroups(){
+  db.collection('groups').onSnapshot(snap=>{
+    const m={};for(const d of snap.docs){const v=d.data();if(!v||typeof v!=='object'||!okSeg(d.id))continue;
+      m[d.id]={name:String(v.name||'Grupo').slice(0,40),people:(Array.isArray(v.people)?v.people:[]).filter(x=>typeof x==='string'),created:v.created||0}}
+    groups=m;groupsReady=true;syncPeopleSubs();if(isOwner)queueVisSync();rerenderData();
+  },()=>{groupsReady=true;syncPeopleSubs();rerenderData()});
+}
+/* admins keep every vis document in step with the groups and the events */
+let visAll={},visReady=false,visT=0;
+function subVis(){db.collection('vis').onSnapshot(snap=>{const m={};for(const d of snap.docs){const v=d.data()||{};m[d.id]={g:Array.isArray(v.g)?v.g:[],e:Array.isArray(v.e)?v.e:[]}}visAll=m;visReady=true;queueVisSync()},()=>{})}
+function queueVisSync(){clearTimeout(visT);visT=setTimeout(visSync,1200)}
+async function visSync(){
+  if(!isOwner||!visReady||!groupsReady||!eventsReady||!peopleReady||readOnly)return;
+  const ids=new Set([...Object.keys(people),...Object.values(members).map(m=>m.uid).filter(Boolean)]);
+  for(const g of Object.values(groups))g.people.forEach(i=>ids.add(i));
+  for(const id of ids){
+    if(!okSeg(id))continue;
+    const g=Object.keys(groups).filter(k=>groups[k].people.includes(id)).sort();
+    const e=Object.keys(events).filter(k=>rawParts(events[k]).includes(id)).sort().slice(-500);
+    const cur=visAll[id];
+    if(cur&&same([...cur.g].sort(),g)&&same([...cur.e].sort(),e))continue;
+    try{await db.doc('vis/'+id).set({g,e})}catch{}
+  }
+}
 function start(o){
   db=o.db;user=o.user;auth=o.auth;meId=user.id;isOwner=!!user.admin;
   if(user.name)profNames[meId]=user.name;
   document.body.classList.remove('gated');$('#gate').hidden=true;
   render();
-  const loadT=setTimeout(()=>{if(!peopleReady)banner('<div class="note">Os dados ainda não carregaram. Verifique a conexão; a página continua tentando.</div>')},10000);
+  loadT=setTimeout(()=>{if(!peopleReady)banner('<div class="note">Os dados ainda não carregaram. Verifique a conexão; a página continua tentando.</div>')},10000);
   if(isOwner)subMembers();
-  db.collection('people').onSnapshot(snap=>{
-    const next={};
-    for(const d of snap.docs){const v=d.data();if(v&&typeof v==='object'){const wk=cleanMap(v.weekly);for(const k of Object.keys(wk))if(!/^[0-6]$/.test(k))delete wk[k];next[d.id]={name:String(v.name||'').slice(0,30),color:v.color,marks:cleanMap(v.marks),weekly:wk,fixed:cleanFixed(v.fixed)}}}
-    people=next;
-    if(!snap.metadata.fromCache&&!peopleReady){peopleReady=true;clearTimeout(loadT);if(!readOnly)banner('')}
-    if(meId&&!dirty&&!saving&&!stroke&&$('#dlg-hr').hidden){
-      const md=people[meId];
-      if(md)mine={name:md.name,color:md.color,marks:{...md.marks},weekly:{...md.weekly},fixed:md.fixed.map(f=>({...f,d:f.d.slice()}))};
-      else if(peopleReady&&!snap.metadata.fromCache&&!mine&&!readOnly&&$('#dlg-prof').hidden)openProfile();
-    }
-    rerenderData();loadNames();
-  },()=>{clearTimeout(loadT);banner('<div class="note">Não deu para carregar as pessoas agora. Recarregue a página mais tarde.</div>')});
+  if(isOwner){
+    db.collection('people').onSnapshot(snap=>{people={};for(const d of snap.docs)ingestPerson(d.id,d.data());afterPeople(snap.metadata.fromCache)},peopleErr);
+    subVis();
+  }else watchPerson(meId);
+  subGroups();
   subEvents();
   db.collection('busy').onSnapshot(snap=>{
-    const next={};for(const d of snap.docs){const v=d.data();if(v&&typeof v.d==='string'&&/^\d{4}-\d\d-\d\d$/.test(v.d)&&Array.isArray(v.p))next[d.id]={d:v.d,n:Math.min(30,Math.max(1,parseInt(v.n)||1)),p:v.p.filter(x=>typeof x==='string')}}
+    const next={};
+    for(const d of snap.docs){const v=d.data();if(!v||typeof v.d!=='string'||!/^\d{4}-\d\d-\d\d$/.test(v.d))continue;
+      const p=Array.isArray(v.p)?v.p.filter(x=>typeof x==='string'):null,ph=Array.isArray(v.ph)?v.ph.filter(x=>typeof x==='string'):[];
+      next[d.id]={d:v.d,n:Math.min(30,Math.max(1,parseInt(v.n)||1)),p,ph,by:typeof v.by==='string'?v.by:''}}
     for(const b of Object.values(next))b.e=endOf(b.d,b.n);
     busy=next;rerenderData();
+    if(isOwner&&!readOnly)for(const[id,b]of Object.entries(next))if(b.p&&!fixBusy.has(id)){fixBusy.add(id);hashIds(b.p).then(()=>db.doc('busy/'+id).set({d:b.d,n:b.n,ph:b.p.map(x=>H[x]).filter(Boolean),by:b.by})).catch(()=>{})}
   },()=>{});
 }
 /* ---------- access (admins) ---------- */
@@ -1262,19 +1361,66 @@ function renderAdmin(){
       <select id="m-role" aria-label="Tipo de acesso"><option value="member">Participante</option><option value="admin">Administrador</option></select>
       <button class="btn pri" type="submit" id="m-add">Liberar acesso</button>
       <div class="err" id="m-err"></div></form>
-      <div><div class="mlist" id="m-list"></div><p class="mut small" style="margin-top:14px">Administradores veem todos os eventos e podem liberar ou remover pessoas. Quem for removido perde o acesso na hora, e as datas marcadas dessa pessoa são apagadas.</p></div></div>`;
+      <div><div class="mlist" id="m-list"></div><p class="mut small" style="margin-top:14px">Administradores veem todos os eventos e podem liberar ou remover pessoas. Quem for removido perde o acesso na hora, e as datas marcadas dessa pessoa são apagadas.</p></div></div>
+      <section class="grps"><div class="row" style="justify-content:space-between"><h2>Grupos</h2><button class="btn sm" type="button" id="g-new">Novo grupo</button></div>
+      <p class="mut small">Cada pessoa só vê quem está num grupo com ela. Nos eventos, os participantes se veem mesmo sem dividir um grupo.</p>
+      <div class="glist" id="g-list"></div></section>`;
+    $('#g-new').onclick=()=>openGroupDlg(null);
+    $('#g-list').addEventListener('click',e=>{const b=e.target.closest('[data-grp]');if(b){openGroupDlg(b.dataset.grp);return}if(e.target.closest('#g-all'))groupAll()});
     $('#f-mem').addEventListener('submit',addMember);
     $('#m-list').addEventListener('click',memClick);
     $('#m-list').addEventListener('change',memRole);
   }
+  const byName=(a,b)=>nameOf(a).localeCompare(nameOf(b),'pt-BR');
+  const gl=Object.entries(groups).sort((a,b)=>a[1].name.localeCompare(b[1].name,'pt-BR'));
+  $('#g-list').innerHTML=!groupsReady?'<p class="mut" style="padding:12px 0">Carregando…</p>':gl.length?gl.map(([gid,g])=>{const ps=g.people.filter(i=>i in people).sort(byName);
+    return `<button type="button" class="grow" data-grp="${esc(gid)}"><b>${esc(g.name)}</b><span class="c">${ps.length} ${ps.length===1?'pessoa':'pessoas'}</span><span class="gn">${ps.length?esc(ps.map(nameOf).join(', ')):'Ninguém ainda'}</span></button>`}).join('')
+    :`<div class="gempty"><p>Ainda não há grupos. Por enquanto ninguém vê o calendário dos outros, só nos eventos em comum.</p><button class="btn" type="button" id="g-all">Criar grupo com todo mundo</button></div>`;
   const me=(user.email||'').toLowerCase();
   const list=Object.entries(members).sort((a,b)=>{const na=a[1].uid&&people[a[1].uid]?nameOf(a[1].uid):a[0],nb=b[1].uid&&people[b[1].uid]?nameOf(b[1].uid):b[0];return na.localeCompare(nb,'pt-BR')});
   $('#m-list').innerHTML=!membersReady?'<p class="mut" style="padding:12px 0">Carregando…</p>':list.map(([em,m])=>{
     const joined=m.uid&&people[m.uid],nm=joined?nameOf(m.uid):m.name;
     return `<div class="mrow" data-em="${esc(em)}">${joined?av(m.uid,false):`<span class="av off">${esc(initials(nm||em))}</span>`}
-      <div class="mw"><b>${esc(nm||em)}${em===me?'<em>(você)</em>':''}</b><span>${nm?esc(em)+'<br>':''}${joined?'Já entrou':m.uid?'Entrou, sem perfil ainda':'Ainda não entrou'}</span></div>
+      <div class="mw"><b>${esc(nm||em)}${em===me?'<em>(você)</em>':''}</b><span>${nm?esc(em)+'<br>':''}${joined?'Já entrou':m.uid?'Entrou, sem perfil ainda':'Ainda não entrou'}</span>${joined&&gl.length?`<span class="gs">${(n=>n.length?'Grupos: '+esc(n.join(', ')):'Sem grupo')(gl.filter(([,g])=>g.people.includes(m.uid)).map(([,g])=>g.name))}</span>`:''}</div>
       <div class="acts"><select data-role aria-label="Tipo de acesso de ${esc(nm||em)}" ${em===me?'disabled':''}><option value="member"${m.role==='member'?' selected':''}>Participante</option><option value="admin"${m.role==='admin'?' selected':''}>Administrador</option></select>
       ${em===me?'':`<button class="btn sm${remArm===em?' dan':''}" type="button" data-rm>${remArm===em?'Confirmar remoção':'Remover'}</button>`}</div></div>`}).join('');
+}
+const gid=()=>'g'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+async function groupAll(){
+  try{await db.doc('groups/'+gid()).set({name:'Todos',people:Object.keys(people),created:Date.now()})}
+  catch(err){toast(denied(err)?'As regras do Firebase ainda não aceitam grupos. Publique as regras novas e tente de novo.':'Não deu para criar o grupo. Confira a internet e tente de novo.')}
+}
+let grpId=null,grpSel=new Set(),grpArm=false;
+function openGroupDlg(id){
+  let dl=$('#dlg-grp');
+  if(!dl){dl=document.createElement('div');dl.className='dlg';dl.id='dlg-grp';dl.hidden=true;document.body.appendChild(dl);
+    dl.addEventListener('click',groupDlgClick);dl.addEventListener('change',e=>{const c=e.target.closest('[data-gp]');if(!c)return;c.checked?grpSel.add(c.dataset.gp):grpSel.delete(c.dataset.gp);$('#grp-count').textContent=`(${grpSel.size})`});
+    dl.addEventListener('submit',saveGroup);addEventListener('keydown',e=>{if(e.key==='Escape'&&!dl.hidden)dl.hidden=true})}
+  grpId=id;grpArm=false;const g=id?groups[id]:null;grpSel=new Set(g?g.people.filter(i=>i in people):[]);
+  const ids=Object.keys(people).sort((a,b)=>nameOf(a).localeCompare(nameOf(b),'pt-BR'));
+  dl.innerHTML=`<form class="box" role="dialog" aria-modal="true" aria-labelledby="grp-h"><h2 id="grp-h">${g?'Editar grupo':'Novo grupo'}</h2>
+    <label class="f">Nome do grupo<input type="text" id="grp-name" maxlength="40" value="${esc(g?.name||'')}" placeholder="Ex.: amigos da faculdade" required></label>
+    <div class="f"><div class="row" style="justify-content:space-between"><span>Pessoas <span class="mut" id="grp-count">(${grpSel.size})</span></span></div>
+    <div class="plist">${ids.length?ids.map(i=>`<label><input type="checkbox" data-gp="${esc(i)}" ${grpSel.has(i)?'checked':''}>${av(i,false)}<span>${esc(nameOf(i))}${i===meId?' <span class="mut">(você)</span>':''}</span></label>`).join(''):'<p class="mut small" style="margin:8px">Ninguém entrou no app ainda.</p>'}</div></div>
+    <div class="err" id="grp-err"></div>
+    <div class="row">${g?`<button class="btn" type="button" id="grp-del">Excluir grupo</button>`:''}<span class="sp"></span><button class="btn" type="button" id="grp-cancel">Cancelar</button><button class="btn pri" type="submit">${g?'Salvar':'Criar grupo'}</button></div></form>`;
+  dl.hidden=false;setTimeout(()=>$('#grp-name').focus(),30);
+}
+async function groupDlgClick(e){
+  const dl=$('#dlg-grp');
+  if(e.target===dl||e.target.closest('#grp-cancel')){dl.hidden=true;return}
+  const del=e.target.closest('#grp-del');if(!del)return;
+  if(!grpArm){grpArm=true;del.textContent='Confirmar exclusão';del.classList.add('dan');return}
+  try{await db.doc('groups/'+grpId).delete();dl.hidden=true}catch{$('#grp-err').textContent='Não deu para excluir. Confira a internet e tente de novo.'}
+}
+async function saveGroup(e){
+  e.preventDefault();
+  const name=$('#grp-name').value.trim().slice(0,40);if(!name){$('#grp-err').textContent='Dê um nome ao grupo';return}
+  const old=grpId?groups[grpId]:null;
+  /* keep people who are in the group but have no profile yet */
+  const keep=old?old.people.filter(i=>!(i in people)):[];
+  try{await db.doc('groups/'+(grpId||gid())).set({name,people:[...new Set([...keep,...grpSel])],created:old?.created||Date.now()});$('#dlg-grp').hidden=true}
+  catch(err){$('#grp-err').textContent=denied(err)?'As regras do Firebase ainda não aceitam grupos. Publique as regras novas e tente de novo.':'Não deu para salvar. Confira a internet e tente de novo.'}
 }
 async function addMember(e){
   e.preventDefault();
@@ -1291,7 +1437,8 @@ async function memClick(e){
   const em=b.closest('[data-em]').dataset.em;
   if(remArm!==em){remArm=em;renderAdmin();clearTimeout(memClick.t);memClick.t=setTimeout(()=>{remArm=null;renderAdmin()},4000);return}
   remArm=null;const m=members[em];
-  try{await db.doc('members/'+em).delete();if(m?.uid&&people[m.uid])await db.doc('people/'+m.uid).delete();}
+  try{await db.doc('members/'+em).delete();if(m?.uid&&people[m.uid])await db.doc('people/'+m.uid).delete();
+    if(m?.uid){for(const[gid,g]of Object.entries(groups))if(g.people.includes(m.uid))await db.doc('groups/'+gid).update({people:g.people.filter(x=>x!==m.uid)});await db.doc('vis/'+m.uid).delete().catch(()=>{})}}
   catch{toast('Não deu para remover. Confira a internet e tente de novo.')}
   renderAdmin();
 }

@@ -73,6 +73,7 @@ async function boot() {
 function adapter(F, fs, uid, admin) {
   const wrap = snap => ({ docs: snap.docs.map(d => ({ id: d.id, data: () => d.data() })), metadata: { fromCache: snap.metadata.fromCache } });
   return {
+    fv: { union: x => F.arrayUnion(x), remove: x => F.arrayRemove(x) },
     doc(path) {
       const ref = F.doc(fs, ...path.split('/'));
       return {
@@ -80,6 +81,7 @@ function adapter(F, fs, uid, admin) {
         update: data => F.updateDoc(ref, data),
         delete: () => F.deleteDoc(ref),
         get: async () => { const s = await F.getDoc(ref); return { exists: s.exists(), data: () => s.data() }; },
+        onSnapshot: (cb, onErr) => F.onSnapshot(ref, s => cb({ exists: s.exists(), data: () => s.data(), fromCache: s.metadata.fromCache }), onErr),
       };
     },
     collection(name) {
@@ -99,6 +101,8 @@ function adapter(F, fs, uid, admin) {
             const u2 = F.onSnapshot(F.query(col, F.where('by', '==', uid)), s => { parts[1] = wrap(s); emit(); }, onErr);
             return () => { u1(); u2(); };
           }
+          // os grupos: cada um lê só aqueles em que está
+          if (name === 'groups' && !admin) return F.onSnapshot(F.query(col, F.where('people', 'array-contains', uid)), s => cb(wrap(s)), onErr);
           return F.onSnapshot(col, s => cb(wrap(s)), onErr);
         },
       };
