@@ -61,10 +61,12 @@ async function boot() {
     }
     started = true;
     const admin = member.role === 'admin';
+    // quem foi cadastrado pelo admin antes de ter e-mail usa o perfil que já existe (pid)
+    const pid = typeof member.pid === 'string' && member.pid ? member.pid : u.uid;
     QD.start({
-      db: adapter(F, fs, u.uid, admin),
+      db: adapter(F, fs, pid, admin),
       auth: { signOut },
-      user: { id: u.uid, admin, email, name: u.displayName || '' },
+      user: { id: pid, admin, email, name: u.displayName || '' },
     });
   });
 }

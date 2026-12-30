@@ -13,19 +13,21 @@ service cloud.firestore {
     function memberPath() { return /databases/$(database)/documents/members/$(myEmail()); }
     function isMember() { return signedIn() && exists(memberPath()); }
     function isAdmin() { return isMember() && get(memberPath()).data.role == 'admin'; }
-    function me() { return request.auth.uid; }
+    // id do perfil da pessoa: o que o admin criou para ela (pid) ou, se não houver, o id da conta
+    function me() { return isMember() ? get(memberPath()).data.get('pid', request.auth.uid) : request.auth.uid; }
 
     // Lista de e-mails liberados. O ID do documento é o e-mail em minúsculas.
     match /members/{email} {
       allow get: if signedIn() && (email == myEmail() || isAdmin());
       allow list: if isAdmin();
       allow create: if isAdmin() && email == email.lower()
-        && request.resource.data.role in ['admin', 'member'];
+        && request.resource.data.role in ['admin', 'member']
+        && (!('pid' in request.resource.data) || request.resource.data.pid is string);
       // o admin muda o tipo de acesso; a própria pessoa só grava o uid e o nome dela
       allow update: if (isAdmin() && request.resource.data.role in ['admin', 'member'] && email != myEmail())
         || (isMember() && email == myEmail()
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['uid', 'name'])
-            && request.resource.data.uid == me());
+            && request.resource.data.uid == request.auth.uid);
       allow delete: if isAdmin() && email != myEmail();
     }
 
@@ -76,10 +78,14 @@ service cloud.firestore {
     }
 
     // Perfil e datas de cada pessoa. Cada um escreve o seu. Lê quem divide um grupo ou um evento com a pessoa.
+    // Perfis criados pelo admin (managed == true) para quem ainda não entrou: o admin marca as datas por eles.
+    // Quando a pessoa entra e salva, o perfil passa a ser só dela (managed == false).
     match /people/{uid} {
       allow get: if isMember() && (uid == me() || isAdmin() || sees(uid));
       allow list: if isAdmin();
       allow create, update: if isMember() && uid == me();
+      allow create: if isAdmin() && request.resource.data.managed == true;
+      allow update: if isAdmin() && resource.data.get('managed', false) == true && request.resource.data.managed == true;
       allow delete: if isMember() && (uid == me() || isAdmin());
     }
 

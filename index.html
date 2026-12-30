@@ -340,6 +340,10 @@ body.gated .top nav,body.gated .top .me,body.gated main{display:none}
 .grow .gn{grid-column:1/-1;color:var(--mut);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gempty{padding:16px 0;border-bottom:1px solid var(--line)}.gempty p{margin:0 0 12px;color:var(--mut);max-width:60ch}
 .mw .gs{display:block;color:var(--mut);font-size:14px}
+.lnk{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.lnk input{min-height:36px;font-size:14px;padding:6px 10px;width:220px}
+#f-man{margin-top:6px}
+#as-bar{margin-top:-4px}
+a.btn{color:inherit;text-decoration:none}
 </style>
 </head>
 <body class="gated">
@@ -375,6 +379,7 @@ body.gated .top nav,body.gated .top .me,body.gated main{display:none}
   <div id="banner"></div>
 
   <section id="v-mine" hidden>
+    <div class="gsel" id="as-bar" hidden></div>
     <div class="mine">
       <aside class="side">
         <div class="pal">
@@ -529,6 +534,9 @@ function ivLong(x){return x.a&&x.b?'das '+hh(x.a)+' às '+hh(x.b):x.a?'a partir 
 function ivRange(x){const a=x.a?toMin(x.a):0;let b=x.b?toMin(x.b):1440;if(b<=a)b=1440;return[a,b]}
 
 let db=null,user=null,meId=null,isOwner=false,readOnly=false,auth=null;
+/* dId(): whose calendar Minhas datas edits; admins can open a profile they created for someone who has not joined */
+const dId=()=>S.as||meId;
+const isManaged=id=>!!people[id]?.managed;
 let members={},membersReady=false,memUnsub=null;
 let people={},events={},profNames={},busy={},groups={};
 let groupsReady=false;
@@ -574,13 +582,13 @@ function baseOf(p,k){const dow=parse(k).getDay();const w=norm(p?.weekly?.[dow]);
 function eff(p,id,k,excl){if(busyOn(id,k,excl))return{s:'no',src:'ev'};const m=norm(p?.marks?.[k]);if(m&&m.s!=='my')return{...m,src:'mark'};return baseOf(p,k)}
 function statusOf(p,k,id,excl){return eff(p,id,k,excl)}
 function weeklyOf(i){return norm(mine?.weekly?.[i])||{s:'yes'}}
-function mineStatus(k){const e=eff(mine,meId,k,null);return{...e,rec:e.src==='wk'||e.src==='fx'}}
+function mineStatus(k){const e=eff(mine,dId(),k,null);return{...e,rec:e.src==='wk'||e.src==='fx'}}
 function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2600)}
 function banner(html){$('#banner').innerHTML=html}
 const sw=s=>`<i class="sw c-${s}"></i>`;
 
 /* ---------- routing ---------- */
-function route(){const h=location.hash.slice(1);if(h.startsWith('e-'))return{v:'event',id:h.slice(2)};if(h==='eventos')return{v:'events'};if(h==='grupo'||h.startsWith('grupo/')){const sg=h.split('/').slice(1),isM=x=>/^\d{4}-\d\d$/.test(x);return{v:'group',m:sg.find(isM),gv:sg.includes('pessoas')?'pessoas':'',g:sg.find(x=>x&&x!=='pessoas'&&!isM(x))||''}}if(h==='acesso'&&isOwner)return{v:'admin'};return{v:'mine'}}
+function route(){const h=location.hash.slice(1);if(h.startsWith('minhas-datas/'))return{v:'mine',as:h.slice(13)};if(h.startsWith('e-'))return{v:'event',id:h.slice(2)};if(h==='eventos')return{v:'events'};if(h==='grupo'||h.startsWith('grupo/')){const sg=h.split('/').slice(1),isM=x=>/^\d{4}-\d\d$/.test(x);return{v:'group',m:sg.find(isM),gv:sg.includes('pessoas')?'pessoas':'',g:sg.find(x=>x&&x!=='pessoas'&&!isM(x))||''}}if(h==='acesso'&&isOwner)return{v:'admin'};return{v:'mine'}}
 function render(){
   const r=route();
   $('#v-mine').hidden=r.v!=='mine';$('#v-events').hidden=r.v!=='events';$('#v-event').hidden=r.v!=='event';$('#v-admin').hidden=r.v!=='admin';$('#v-group').hidden=r.v!=='group';
@@ -588,15 +596,15 @@ function render(){
   for(const n of['#nav-mine','#nav-group','#nav-events','#nav-admin'])$(n).removeAttribute('aria-current');
   (r.v==='mine'?$('#nav-mine'):r.v==='admin'?$('#nav-admin'):r.v==='group'?$('#nav-group'):$('#nav-events')).setAttribute('aria-current','page');
   $('#hero').hidden=r.v==='event';$('#new-ev').hidden=r.v!=='events';
-  if(r.v==='mine')renderMine();else if(r.v==='events')renderEvents();else if(r.v==='admin')renderAdmin();else if(r.v==='group'){groupFromLink(r);renderGroup()}else renderEvent(r.id);
+  if(r.v==='mine'){setAs(isOwner&&r.as&&r.as!==meId?r.as:'');renderMine()}else if(r.v==='events')renderEvents();else if(r.v==='admin')renderAdmin();else if(r.v==='group'){groupFromLink(r);renderGroup()}else renderEvent(r.id);
   renderHero();renderMe();
 }
 addEventListener('hashchange',()=>{S.sel=null;render();scrollTo(0,0)});
 function renderHero(){
   const r=route();
   if(r.v==='mine'){
-    $('#hero-t').textContent=mine?`Oi, ${mine.name}. Quando você não pode?`:'Quando você não pode?';
-    $('#hero-p').textContent='Marque os dias em que você não pode. Dia sem marcação conta como livre.';
+    $('#hero-t').textContent=S.as?`Quando ${nameOf(S.as)} não pode?`:mine?`Oi, ${mine.name}. Quando você não pode?`:'Quando você não pode?';
+    $('#hero-p').textContent=S.as?`${nameOf(S.as)} ainda não entrou no app. O que você marcar aqui fica no perfil de ${nameOf(S.as)}, que continua de onde você parou ao entrar.`:'Marque os dias em que você não pode. Dia sem marcação conta como livre.';
     const c={no:0,mn:0,hr:0},tk=key(today());
     for(const[k,v]of Object.entries(mine?.marks||{})){const n=norm(v);if(k>=tk&&n&&n.s in c)c[n.s]++}
     $('#stats').innerHTML=mine?['no','mn','hr'].filter(s=>c[s]).map(s=>`<span class="stat"><i class="sw c-${s}"></i><b>${c[s]}</b>${ST[s].t.toLowerCase()}</span>`).join('')||'<span class="stat">Nenhum dia marcado</span>':'';
@@ -606,7 +614,7 @@ function renderHero(){
     $('#hero-p').textContent='Quem não pode em cada dia. Toque num dia para ver os detalhes.';
     $('#stats').innerHTML=peopleReady&&cg?`<span class="stat"><b>${n}</b>${n===1?'pessoa':'pessoas'}</span>`:'';
   }else if(r.v==='admin'){
-    const ms=Object.values(members),inn=ms.filter(m=>m.uid&&people[m.uid]).length;
+    const ms=Object.values(members),inn=ms.filter(m=>m.uid&&people[m.pid||m.uid]).length;
     $('#hero-t').textContent='Acesso';
     $('#hero-p').textContent='Só entra no app quem estiver nesta lista. Use o e-mail da conta Google da pessoa.';
     $('#stats').innerHTML=membersReady?`<span class="stat"><b>${ms.length}</b>${ms.length===1?'e-mail liberado':'e-mails liberados'}</span><span class="stat"><b>${inn}</b>já ${inn===1?'entrou':'entraram'}</span>`:'';
@@ -620,8 +628,9 @@ function renderHero(){
 function renderMe(){
   $('#nav-group').hidden=!groupsReady||!myGroups().length;
   const b=$('#me-btn');
-  if(!meId||!mine){b.hidden=true;return}
-  b.hidden=false;b.innerHTML=av(meId,false)+`<span>${esc(mine.name)}</span>`;b.title='Editar perfil';
+  const myName=S.as?people[meId]?.name:mine?.name;
+  if(!meId||!myName){b.hidden=true;return}
+  b.hidden=false;b.innerHTML=av(meId,false)+`<span>${esc(myName)}</span>`;b.title='Editar perfil';
 }
 
 /* ---------- my dates ---------- */
@@ -662,11 +671,25 @@ function renderWeekly(){
 function renderUpcoming(){
   const tk=key(today());
   const list=Object.entries(mine?.marks||{}).map(([k,v])=>[k,norm(v)]).filter(([k,n])=>k>=tk&&n&&n.s!=='yes'&&n.s!=='my');
-  for(const[bid,b]of Object.entries(busy))if(b.e>=tk&&inBusy(b,meId))list.push([b.d,{s:'no',ev:true,len:b.n,t:events[bid]?.title||''}]);
+  for(const[bid,b]of Object.entries(busy))if(b.e>=tk&&inBusy(b,dId()))list.push([b.d,{s:'no',ev:true,len:b.n,t:events[bid]?.title||''}]);
   list.sort((a,b)=>a[0]<b[0]?-1:1);list.splice(8);
   $('#upcoming').innerHTML=`<h3>Próximas marcações</h3>`+(list.length?`<ul>${list.map(([k,n])=>`<li><button type="button" data-up="${k}">${sw(n.s)}<span><b>${esc(n.ev?fmtSpanS(k,n.len):fmtL(k))}</b><span>${n.ev?(n.t?esc(n.t):'Evento confirmado'):esc(ST[n.s].t)}${n.s==='hr'?', '+esc(n.r.map(x=>ivLong(x)+(x.n?' ('+x.n+')':'')).join('; ')):''}</span></span></button></li>`).join('')}</ul>`:'<p>Nada marcado ainda. Comece tocando nos dias em que você não pode.</p>');
 }
+function setAs(id){
+  if(id===S.as)return;
+  if(dirty||saving){clearTimeout(saveTimer);doSave()}
+  S.as=id;undoStack.length=0;S.range=false;S.rangeStart=null;
+  const md=people[dId()];
+  mine=md?{name:md.name,color:md.color,marks:{...md.marks},weekly:{...md.weekly},fixed:md.fixed.map(f=>({...f,d:f.d.slice()}))}:(S.as?null:mine);
+  if(S.as&&!md)S.as='';
+}
+function renderAsBar(){
+  const ms=isOwner?Object.keys(people).filter(id=>isManaged(id)&&id!==meId).sort((a,b)=>nameOf(a).localeCompare(nameOf(b),'pt-BR')):[];
+  $('#as-bar').hidden=!ms.length;
+  if(ms.length)$('#as-bar').innerHTML=`<span>Datas de</span><div class="seg" role="group" aria-label="De quem são as datas"><button type="button" data-as="" aria-pressed="${!S.as}">Você</button>${ms.map(id=>`<button type="button" data-as="${esc(id)}" aria-pressed="${S.as===id}">${esc(nameOf(id))}</button>`).join('')}</div>`;
+}
 function renderMine(){
+  renderAsBar();
   renderBrushes();renderMonths();renderFixed();renderUpcoming();
   $('#range-btn').setAttribute('aria-pressed',S.range);
   $('#range-hint').textContent=S.range?(S.rangeStart?'Toque no último dia':'Toque no primeiro dia'):'';
@@ -717,6 +740,7 @@ addEventListener('pointerup',()=>{
   if(stroke?.hr&&hrPick.size){const ks=[...hrPick].sort();stroke=null;openHr({dates:ks});return}
   stroke=null;
 });
+$('#as-bar').addEventListener('click',e=>{const b=e.target.closest('[data-as]');if(!b)return;const id=b.dataset.as;location.hash=id?'minhas-datas/'+id:'minhas-datas'});
 $('#brushes').addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(!b)return;S.brush=b.dataset.b;renderBrushes()});
 $('#wdays').addEventListener('click',e=>{
   const b=e.target.closest('[data-w]');if(!b)return;
@@ -849,7 +873,8 @@ async function doSave(){
   const cut=key(addD(today(),-30));const marks={};
   for(const[k,v]of Object.entries(mine.marks)){const n=norm(v);if(k>=cut&&n)marks[k]=raw(n)}
   mine.marks=marks;
-  try{await db.doc('people/'+meId).set({name:mine.name,color:mine.color,marks,weekly:mine.weekly,fixed:mine.fixed||[],updated:Date.now()})}
+  const who=dId();
+  try{await db.doc('people/'+who).set({name:mine.name,color:mine.color,marks,weekly:mine.weekly,fixed:mine.fixed||[],managed:who!==meId,updated:Date.now()})}
   catch(err){dirty=true;handleWriteErr(err)}
   saving=false;updateSaveSt();
   if(dirty&&!readOnly)saveTimer=setTimeout(doSave,1500);
@@ -867,6 +892,7 @@ function showReadOnly(){banner('<div class="note">O app não aceitou salvar com 
 let pColor=COLORS[0];
 function openProfile(){
   if(readOnly){showReadOnly();return}
+  if(S.as){location.hash='minhas-datas';return}
   $('#prof-t').textContent=mine?'Seu perfil':'Como seus amigos te chamam?';
   $('#p-name').value=mine?.name||profNames[meId]||'';
   pColor=mine?.color||COLORS[Object.keys(people).length%COLORS.length];
@@ -886,7 +912,7 @@ $('#f-prof').addEventListener('submit',async e=>{
   if(!db||!meId){$('#p-err').textContent='Sem conexão com os dados agora';return}
   const isNew=!mine;
   mine=mine||{marks:{},weekly:{},fixed:[]};mine.name=n;mine.color=pColor;
-  try{await db.doc('people/'+meId).set({name:n,color:pColor,marks:mine.marks,weekly:mine.weekly,fixed:mine.fixed||[],updated:Date.now()});$('#dlg-prof').hidden=true;}
+  try{await db.doc('people/'+meId).set({name:n,color:pColor,marks:mine.marks,weekly:mine.weekly,fixed:mine.fixed||[],managed:false,updated:Date.now()});$('#dlg-prof').hidden=true;}
   catch(err){if(isNew)mine=null;$('#p-err').textContent=denied(err)?'Sua conta não tem permissão para salvar. Fale com quem administra o app.':'Não deu para salvar. Confira a internet e tente de novo.';if(denied(err)){readOnly=true;showReadOnly()}}
   render();
 });
@@ -1236,7 +1262,7 @@ function bindEv(id){
 function rerenderData(){
   hashIds([...Object.keys(people),...Object.values(events).flatMap(rawParts)]).then(c=>{if(c)rerenderData()});
   const r=route();
-  if(r.v==='mine'){if(!stroke&&$('#dlg-hr').hidden){renderMonths();renderFixed();renderBrushes();renderUpcoming();updateSaveSt()}}
+  if(r.v==='mine'){if(!stroke&&$('#dlg-hr').hidden){renderAsBar();renderMonths();renderFixed();renderBrushes();renderUpcoming();updateSaveSt()}}
   else if(r.v==='events')renderEvents();
   else if(r.v==='admin')renderAdmin();
   else if(r.v==='group')renderGroup();
@@ -1256,17 +1282,20 @@ async function loadNames(){
 }
 function cleanFixed(a){return(Array.isArray(a)?a:[]).slice(0,10).map(f=>({t:String(f?.t||'').slice(0,40),d:(Array.isArray(f?.d)?f.d:[]).map(Number).filter(n=>n>=0&&n<=6),a:okT(f?.a),b:okT(f?.b)})).filter(f=>f.d.length&&(!f.a===!f.b)&&(!f.a||f.b>f.a))}
 function cleanMap(o){const out={};if(o&&typeof o==='object')for(const[k,v]of Object.entries(o)){const n=norm(v);if(n)out[k]=raw(n)}return out}
-let loadT=0;const fixBusy=new Set();
+let loadT=0,claimed=false;const fixBusy=new Set();
 function peopleErr(){clearTimeout(loadT);banner('<div class="note">Não deu para carregar as pessoas. Confira a internet e recarregue a página.</div>')}
 function ingestPerson(id,v){
-  if(v&&typeof v==='object'){const wk=cleanMap(v.weekly);for(const k of Object.keys(wk))if(!/^[0-6]$/.test(k))delete wk[k];people[id]={name:String(v.name||'').slice(0,30),color:v.color,marks:cleanMap(v.marks),weekly:wk,fixed:cleanFixed(v.fixed)}}
+  if(v&&typeof v==='object'){const wk=cleanMap(v.weekly);for(const k of Object.keys(wk))if(!/^[0-6]$/.test(k))delete wk[k];people[id]={name:String(v.name||'').slice(0,30),color:v.color,marks:cleanMap(v.marks),weekly:wk,fixed:cleanFixed(v.fixed),managed:v.managed===true}}
   else delete people[id];
 }
 function afterPeople(fromCache){
   const ready=isOwner?!fromCache:groupsReady&&eventsReady&&!pendingP.size;
   if(ready&&!peopleReady){peopleReady=true;clearTimeout(loadT);if(!readOnly)banner('')}
+  if(S.as&&!(S.as in people)&&peopleReady)S.as='';
   if(meId&&!dirty&&!saving&&!stroke&&$('#dlg-hr').hidden){
-    const md=people[meId];
+    const md=people[dId()];
+    /* someone who joins with a profile the admin created takes it over */
+    if(!S.as&&md?.managed&&!readOnly&&!claimed){claimed=true;db.doc('people/'+meId).update({managed:false}).catch(()=>{claimed=false})}
     if(md)mine={name:md.name,color:md.color,marks:{...md.marks},weekly:{...md.weekly},fixed:md.fixed.map(f=>({...f,d:f.d.slice()}))};
     else if(peopleReady&&!fromCache&&!mine&&!readOnly&&$('#dlg-prof').hidden)openProfile();
   }
@@ -1310,7 +1339,7 @@ function subVis(){db.collection('vis').onSnapshot(snap=>{const m={};for(const d 
 function queueVisSync(){clearTimeout(visT);visT=setTimeout(visSync,1200)}
 async function visSync(){
   if(!isOwner||!visReady||!groupsReady||!eventsReady||!peopleReady||readOnly)return;
-  const ids=new Set([...Object.keys(people),...Object.values(members).map(m=>m.uid).filter(Boolean)]);
+  const ids=new Set([...Object.keys(people),...Object.values(members).map(m=>m.pid||m.uid).filter(Boolean)]);
   for(const g of Object.values(groups))g.people.forEach(i=>ids.add(i));
   for(const id of ids){
     if(!okSeg(id))continue;
@@ -1349,7 +1378,7 @@ const okEmail=e=>/^[^\s@\/]+@[^\s@\/]+\.[^\s@\/]+$/.test(e)&&e.length<=120;
 let remArm=null;
 function subMembers(){
   db.collection('members').onSnapshot(snap=>{
-    const m={};for(const d of snap.docs){const v=d.data()||{};m[d.id]={role:v.role==='admin'?'admin':'member',uid:typeof v.uid==='string'?v.uid:'',name:String(v.name||'').slice(0,60),added:v.added||0}}
+    const m={};for(const d of snap.docs){const v=d.data()||{};m[d.id]={role:v.role==='admin'?'admin':'member',uid:typeof v.uid==='string'?v.uid:'',pid:typeof v.pid==='string'&&okSeg(v.pid)?v.pid:'',name:String(v.name||'').slice(0,60),added:v.added||0}}
     members=m;membersReady=true;rerenderData();
   },()=>{membersReady=true;rerenderData()});
 }
@@ -1361,14 +1390,20 @@ function renderAdmin(){
       <select id="m-role" aria-label="Tipo de acesso"><option value="member">Participante</option><option value="admin">Administrador</option></select>
       <button class="btn pri" type="submit" id="m-add">Liberar acesso</button>
       <div class="err" id="m-err"></div></form>
+      <form class="addm" id="f-man" novalidate>
+      <label class="f">Ou cadastre alguém sem e-mail<input type="text" id="man-name" maxlength="30" autocomplete="off" placeholder="Nome ou apelido"></label>
+      <button class="btn" type="submit" id="man-add">Cadastrar sem e-mail</button>
+      <div class="err" id="man-err"></div></form>
       <div><div class="mlist" id="m-list"></div><p class="mut small" style="margin-top:14px">Administradores veem todos os eventos e podem liberar ou remover pessoas. Quem for removido perde o acesso na hora, e as datas marcadas dessa pessoa são apagadas.</p></div></div>
       <section class="grps"><div class="row" style="justify-content:space-between"><h2>Grupos</h2><button class="btn sm" type="button" id="g-new">Novo grupo</button></div>
       <p class="mut small">Cada pessoa só vê quem está num grupo com ela. Nos eventos, os participantes se veem mesmo sem dividir um grupo.</p>
       <div class="glist" id="g-list"></div></section>`;
     $('#g-new').onclick=()=>openGroupDlg(null);
+    $('#f-man').addEventListener('submit',addManaged);
     $('#g-list').addEventListener('click',e=>{const b=e.target.closest('[data-grp]');if(b){openGroupDlg(b.dataset.grp);return}if(e.target.closest('#g-all'))groupAll()});
     $('#f-mem').addEventListener('submit',addMember);
-    $('#m-list').addEventListener('click',memClick);
+    $('#m-list').addEventListener('click',async e=>{if(!(await manClick(e)))memClick(e)});
+    $('#m-list').addEventListener('submit',linkSubmit);
     $('#m-list').addEventListener('change',memRole);
   }
   const byName=(a,b)=>nameOf(a).localeCompare(nameOf(b),'pt-BR');
@@ -1379,11 +1414,12 @@ function renderAdmin(){
   const me=(user.email||'').toLowerCase();
   const list=Object.entries(members).sort((a,b)=>{const na=a[1].uid&&people[a[1].uid]?nameOf(a[1].uid):a[0],nb=b[1].uid&&people[b[1].uid]?nameOf(b[1].uid):b[0];return na.localeCompare(nb,'pt-BR')});
   $('#m-list').innerHTML=!membersReady?'<p class="mut" style="padding:12px 0">Carregando…</p>':list.map(([em,m])=>{
-    const joined=m.uid&&people[m.uid],nm=joined?nameOf(m.uid):m.name;
-    return `<div class="mrow" data-em="${esc(em)}">${joined?av(m.uid,false):`<span class="av off">${esc(initials(nm||em))}</span>`}
-      <div class="mw"><b>${esc(nm||em)}${em===me?'<em>(você)</em>':''}</b><span>${nm?esc(em)+'<br>':''}${joined?'Já entrou':m.uid?'Entrou, sem perfil ainda':'Ainda não entrou'}</span>${joined&&gl.length?`<span class="gs">${(n=>n.length?'Grupos: '+esc(n.join(', ')):'Sem grupo')(gl.filter(([,g])=>g.people.includes(m.uid)).map(([,g])=>g.name))}</span>`:''}</div>
+    const pid=m.pid||m.uid,joined=m.uid&&people[pid],nm=pid&&people[pid]?nameOf(pid):m.name;
+    return `<div class="mrow" data-em="${esc(em)}">${joined?av(pid,false):`<span class="av off">${esc(initials(nm||em))}</span>`}
+      <div class="mw"><b>${esc(nm||em)}${em===me?'<em>(você)</em>':''}</b><span>${nm?esc(em)+'<br>':''}${joined?'Já entrou':m.uid?'Entrou, sem perfil ainda':m.pid?'Ainda não entrou. Você marca as datas por enquanto':'Ainda não entrou'}</span>${pid&&people[pid]&&gl.length?`<span class="gs">${(n=>n.length?'Grupos: '+esc(n.join(', ')):'Sem grupo')(gl.filter(([,g])=>g.people.includes(pid)).map(([,g])=>g.name))}</span>`:''}</div>
       <div class="acts"><select data-role aria-label="Tipo de acesso de ${esc(nm||em)}" ${em===me?'disabled':''}><option value="member"${m.role==='member'?' selected':''}>Participante</option><option value="admin"${m.role==='admin'?' selected':''}>Administrador</option></select>
-      ${em===me?'':`<button class="btn sm${remArm===em?' dan':''}" type="button" data-rm>${remArm===em?'Confirmar remoção':'Remover'}</button>`}</div></div>`}).join('');
+      ${m.pid&&!joined&&people[m.pid]?`<a class="btn sm" href="#minhas-datas/${esc(m.pid)}">Marcar datas</a>`:''}${em===me?'':`<button class="btn sm${remArm===em?' dan':''}" type="button" data-rm>${remArm===em?'Confirmar remoção':'Remover'}</button>`}</div></div>`}).join('')
+    +manRows(byName);
 }
 const gid=()=>'g'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 async function groupAll(){
@@ -1422,6 +1458,49 @@ async function saveGroup(e){
   try{await db.doc('groups/'+(grpId||gid())).set({name,people:[...new Set([...keep,...grpSel])],created:old?.created||Date.now()});$('#dlg-grp').hidden=true}
   catch(err){$('#grp-err').textContent=denied(err)?'As regras do Firebase ainda não aceitam grupos. Publique as regras novas e tente de novo.':'Não deu para salvar. Confira a internet e tente de novo.'}
 }
+/* profiles the admin created and has not linked to an e-mail yet */
+function manRows(byName){
+  const linked=new Set(Object.values(members).map(m=>m.pid).filter(Boolean));
+  const ids=Object.keys(people).filter(id=>isManaged(id)&&!linked.has(id)).sort(byName);
+  return ids.map(id=>`<div class="mrow" data-man="${esc(id)}">${av(id,false)}
+    <div class="mw"><b>${esc(nameOf(id))}</b><span>Sem e-mail. Você marca as datas por enquanto</span></div>
+    <div class="acts">${linkArm===id?`<form class="lnk" data-lnk="${esc(id)}" novalidate><input type="text" inputmode="email" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="nome@gmail.com" aria-label="E-mail da conta Google de ${esc(nameOf(id))}"><button class="btn sm pri" type="submit">Ligar e-mail</button><button class="btn sm" type="button" data-lnkx>Cancelar</button></form>`
+      :`<a class="btn sm" href="#minhas-datas/${esc(id)}">Marcar datas</a><button class="btn sm" type="button" data-lnk-open>Ligar e-mail</button><button class="btn sm${manArm===id?' dan':''}" type="button" data-man-rm>${manArm===id?'Confirmar remoção':'Remover'}</button>`}</div>
+    ${linkArm===id?'<div class="err" id="lnk-err" style="grid-column:2/-1"></div>':''}</div>`).join('');
+}
+let linkArm=null,manArm=null;
+const pidNew=()=>'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+async function addManaged(e){
+  e.preventDefault();
+  const n=$('#man-name').value.trim().slice(0,30);if(!n){$('#man-err').textContent='Escreva o nome';return}
+  $('#man-add').disabled=true;$('#man-err').textContent='';
+  try{await db.doc('people/'+pidNew()).set({name:n,color:COLORS[Object.keys(people).length%COLORS.length],marks:{},weekly:{},fixed:[],managed:true,updated:Date.now()});$('#man-name').value=''}
+  catch(err){$('#man-err').textContent=denied(err)?'As regras do Firebase ainda não aceitam perfis sem e-mail. Publique as regras novas e tente de novo.':'Não deu para salvar. Confira a internet e tente de novo.'}
+  $('#man-add').disabled=false;
+}
+async function dropProfile(pid){
+  for(const[gid,g]of Object.entries(groups))if(g.people.includes(pid))await db.doc('groups/'+gid).update({people:g.people.filter(x=>x!==pid)});
+  await db.doc('vis/'+pid).delete().catch(()=>{});
+}
+async function manClick(e){
+  const row=e.target.closest('[data-man]');if(!row)return false;const id=row.dataset.man;
+  if(e.target.closest('[data-lnk-open]')){linkArm=id;manArm=null;renderAdmin();row.isConnected||document.querySelector(`[data-lnk="${CSS.escape(id)}"] input`)?.focus();return true}
+  if(e.target.closest('[data-lnkx]')){linkArm=null;renderAdmin();return true}
+  if(e.target.closest('[data-man-rm]')){
+    if(manArm!==id){manArm=id;renderAdmin();clearTimeout(manClick.t);manClick.t=setTimeout(()=>{manArm=null;renderAdmin()},4000);return true}
+    manArm=null;try{await db.doc('people/'+id).delete();await dropProfile(id)}catch{toast('Não deu para remover. Confira a internet e tente de novo.')}
+    renderAdmin();return true}
+  return false;
+}
+async function linkSubmit(e){
+  const f=e.target.closest('[data-lnk]');if(!f)return;e.preventDefault();
+  const id=f.dataset.lnk,em=f.querySelector('input').value.trim().toLowerCase(),err=$('#lnk-err');
+  if(!okEmail(em)){err.textContent='Escreva um e-mail válido';return}
+  const ex=members[em];
+  if(ex&&(ex.uid||ex.pid)){err.textContent=ex.uid?'Esse e-mail já entrou no app com um perfil próprio':'Esse e-mail já está ligado a outro perfil';return}
+  try{if(ex)await db.doc('members/'+em).update({role:ex.role,pid:id});else await db.doc('members/'+em).set({role:'member',pid:id,added:Date.now()});linkArm=null;renderAdmin()}
+  catch(er){err.textContent=denied(er)?'Sua conta não pode liberar acessos':'Não deu para salvar. Confira a internet e tente de novo.'}
+}
 async function addMember(e){
   e.preventDefault();
   const em=$('#m-email').value.trim().toLowerCase(),role=$('#m-role').value==='admin'?'admin':'member';
@@ -1433,12 +1512,13 @@ async function addMember(e){
   $('#m-add').disabled=false;
 }
 async function memClick(e){
-  const b=e.target.closest('[data-rm]');if(!b)return;
+  const b=e.target.closest('[data-rm]');if(!b||!b.closest('[data-em]'))return;
   const em=b.closest('[data-em]').dataset.em;
   if(remArm!==em){remArm=em;renderAdmin();clearTimeout(memClick.t);memClick.t=setTimeout(()=>{remArm=null;renderAdmin()},4000);return}
   remArm=null;const m=members[em];
-  try{await db.doc('members/'+em).delete();if(m?.uid&&people[m.uid])await db.doc('people/'+m.uid).delete();
-    if(m?.uid){for(const[gid,g]of Object.entries(groups))if(g.people.includes(m.uid))await db.doc('groups/'+gid).update({people:g.people.filter(x=>x!==m.uid)});await db.doc('vis/'+m.uid).delete().catch(()=>{})}}
+  const pid=m?.pid||m?.uid;
+  try{await db.doc('members/'+em).delete();if(pid&&people[pid])await db.doc('people/'+pid).delete();
+    if(pid)await dropProfile(pid);}
   catch{toast('Não deu para remover. Confira a internet e tente de novo.')}
   renderAdmin();
 }
